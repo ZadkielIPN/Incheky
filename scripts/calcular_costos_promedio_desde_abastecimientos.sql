@@ -1,6 +1,3 @@
--- Antes de ejecutar, guarda una copia de seguridad de la base de datos.
--- Calcula el costo promedio ponderado por producto usando todos sus abastecimientos.
--- Los productos sin historial de abastecimiento quedan sin cambios.
 START TRANSACTION;
 
 UPDATE productos AS p
@@ -18,8 +15,6 @@ SET p.costo_promedio = compras.costo_promedio_calculado;
 
 COMMIT;
 
--- Productos cuyo historial no explica el stock actual, suponiendo inventario inicial 0.
--- En estos casos el costo calculado es orientativo: puede faltar el inventario de apertura.
 SELECT
     p.id,
     p.nombre,
@@ -44,7 +39,6 @@ WHERE p.stock <> COALESCE(compras.unidades_abastecidas, 0)
                 - COALESCE(ventas.unidades_vendidas, 0)
 ORDER BY p.id;
 
--- Productos para los que no existe un costo de compra que se pueda calcular automáticamente.
 SELECT p.id, p.nombre, p.stock, p.costo_promedio
 FROM productos AS p
 WHERE NOT EXISTS (
