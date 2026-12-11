@@ -67,9 +67,8 @@ public class PromocionServiceImpl implements PromocionService {
     @Transactional
     public void delete(Long id) {
         Promocion promocion = findPromocionById(id);
-        promocion.getProductos().forEach(producto -> producto.getPromociones().remove(promocion));
-        promocion.getProductos().clear();
-        promocionRepository.delete(promocion);
+        promocion.setActiva(false);
+        promocionRepository.save(promocion);
     }
 
     private Promocion findPromocionById(Long id) {

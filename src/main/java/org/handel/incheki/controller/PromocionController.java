@@ -48,7 +48,7 @@ public class PromocionController {
         return ResponseEntity.ok(response);
     }
 
-    @Operation(summary = "Eliminar una promoción", security = {})
+    @Operation(summary = "Desactivar una promoción y conservar sus relaciones", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePromocion(@PathVariable Long id) {
         promocionService.delete(id);

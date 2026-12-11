@@ -23,4 +23,6 @@ public interface UsuarioService {
 
     void delete(Long id);
 
+    UsuarioResponse updateActive(Long id, boolean activo);
+
 }

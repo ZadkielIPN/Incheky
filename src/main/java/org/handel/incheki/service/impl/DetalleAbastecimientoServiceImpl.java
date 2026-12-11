@@ -10,8 +10,10 @@ import org.handel.incheki.repository.DetalleAbastecimientoRepository;
 import org.handel.incheki.service.DetalleAbastecimientoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -57,9 +59,9 @@ public class DetalleAbastecimientoServiceImpl implements DetalleAbastecimientoSe
     @Override
     @Transactional
     public void delete(Long id) {
-        DetalleAbastecimiento detalleAbastecimiento = findDetalleAbastecimientoById(id);
-
-        detalleAbastecimientoRepository.delete(detalleAbastecimiento);
+        throw new ResponseStatusException(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "Los detalles de abastecimiento solo se pueden eliminar junto con el abastecimiento completo.");
     }
 
     private DetalleAbastecimiento findDetalleAbastecimientoById(Long id) {

@@ -7,6 +7,7 @@ import org.handel.incheki.mappers.CajeroMapper;
 import org.handel.incheki.model.Cajero;
 import org.handel.incheki.repository.CajeroRepository;
 import org.handel.incheki.repository.UsuarioRepository;
+import org.handel.incheki.service.UsuarioEstadoService;
 import org.handel.incheki.service.impl.CajeroServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,8 @@ class CajeroNfcServiceTest {
     void setUp() {
         cajeroRepository = mock(CajeroRepository.class);
         cajeroMapper = mock(CajeroMapper.class);
-        cajeroService = new CajeroServiceImpl(cajeroRepository, cajeroMapper, mock(UsuarioRepository.class));
+        cajeroService = new CajeroServiceImpl(
+                cajeroRepository, cajeroMapper, mock(UsuarioRepository.class), mock(UsuarioEstadoService.class));
     }
 
     @Test
@@ -38,6 +40,7 @@ class CajeroNfcServiceTest {
         response.setUidNfc("0009580011");
 
         when(cajeroRepository.findByUidNfc("0009580011")).thenReturn(Optional.of(cajero));
+        when(cajero.isActivo()).thenReturn(true);
         when(cajeroMapper.toResponse(cajero)).thenReturn(response);
 
         assertEquals(response, cajeroService.findByUidNfc(" 0009580011 "));

@@ -57,7 +57,7 @@ public class CajeroController {
         return ResponseEntity.ok(response);
     }
 
-    @Operation(summary = "Eliminar un cajero", security = {})
+    @Operation(summary = "Desactivar un cajero", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCajero(@PathVariable Long id) {
         cajeroService.delete(id);

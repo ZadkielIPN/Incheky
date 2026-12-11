@@ -17,6 +17,7 @@ public interface ClienteMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "rol", ignore = true)
     @BeanMapping(builder = @Builder(disableBuilder = true))
+    @Mapping(target = "activo", ignore = true)
     Cliente toEntity(ClienteCreateRequest request);
 
     ClienteResponse toResponse(Cliente entity);
@@ -25,5 +26,6 @@ public interface ClienteMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "rol", ignore = true)
     @Mapping(target = "contrasena", ignore = true)
+    @Mapping(target = "activo", ignore = true)
     void update(ClienteUpdateRequest request, @MappingTarget Cliente cliente);
 }

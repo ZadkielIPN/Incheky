@@ -7,6 +7,7 @@ import org.handel.incheki.mappers.ClienteMapper;
 import org.handel.incheki.model.Cliente;
 import org.handel.incheki.repository.ClienteRepository;
 import org.handel.incheki.repository.UsuarioRepository;
+import org.handel.incheki.service.UsuarioEstadoService;
 import org.handel.incheki.service.impl.ClienteServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ class ClienteNfcServiceTest {
         clienteRepository = mock(ClienteRepository.class);
         clienteMapper = mock(ClienteMapper.class);
         clienteService = new ClienteServiceImpl(
-                clienteRepository, clienteMapper, mock(UsuarioRepository.class));
+                clienteRepository, clienteMapper, mock(UsuarioRepository.class), mock(UsuarioEstadoService.class));
     }
 
     @Test
@@ -39,6 +40,7 @@ class ClienteNfcServiceTest {
         response.setUidNfc("0011522182");
 
         when(clienteRepository.findByUidNfc("0011522182")).thenReturn(Optional.of(cliente));
+        when(cliente.isActivo()).thenReturn(true);
         when(clienteMapper.toResponse(cliente)).thenReturn(response);
 
         assertEquals(response, clienteService.findByUidNfc(" 0011522182 "));

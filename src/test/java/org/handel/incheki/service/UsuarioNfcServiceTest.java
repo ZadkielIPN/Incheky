@@ -8,6 +8,7 @@ import org.handel.incheki.exceptions.UidNfcDuplicadoException;
 import org.handel.incheki.mappers.UsuarioMapper;
 import org.handel.incheki.model.Usuario;
 import org.handel.incheki.repository.UsuarioRepository;
+import org.handel.incheki.service.UsuarioEstadoService;
 import org.handel.incheki.service.impl.UsuarioServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,8 @@ class UsuarioNfcServiceTest {
     void setUp() {
         usuarioRepository = mock(UsuarioRepository.class);
         usuarioMapper = mock(UsuarioMapper.class);
-        usuarioService = new UsuarioServiceImpl(usuarioRepository, usuarioMapper);
+        usuarioService = new UsuarioServiceImpl(
+                usuarioRepository, usuarioMapper, mock(UsuarioEstadoService.class));
     }
 
     @Test
@@ -84,6 +86,7 @@ class UsuarioNfcServiceTest {
                 10L, "Ada", "Lovelace", "ada@incheky.com", null, Rol.CAJERO);
 
         when(usuarioRepository.findByUidNfc("0011522182")).thenReturn(Optional.of(usuario));
+        when(usuario.isActivo()).thenReturn(true);
         when(usuarioMapper.toSession(usuario)).thenReturn(session);
 
         assertEquals(session, usuarioService.loginNfc("0011522182"));
@@ -95,5 +98,26 @@ class UsuarioNfcServiceTest {
 
         assertThrows(ResourcesNotFoundException.class,
                 () -> usuarioService.loginNfc("0000000000"));
+    }
+
+    @Test
+    void rechazaInicioDeSesionNfcDeUsuarioInactivo() {
+        Usuario usuario = mock(Usuario.class);
+        when(usuarioRepository.findByUidNfc("0011522182")).thenReturn(Optional.of(usuario));
+        when(usuario.isActivo()).thenReturn(false);
+
+        assertThrows(ResourcesNotFoundException.class,
+                () -> usuarioService.loginNfc("0011522182"));
+    }
+
+    @Test
+    void rechazaInicioDeSesionConContrasenaDeUsuarioInactivo() {
+        Usuario usuario = mock(Usuario.class);
+        when(usuarioRepository.findByEmailIgnoreCase("inactivo@example.com")).thenReturn(Optional.of(usuario));
+        when(usuario.getContrasena()).thenReturn("password");
+        when(usuario.isActivo()).thenReturn(false);
+
+        assertThrows(ResourcesNotFoundException.class,
+                () -> usuarioService.login("inactivo@example.com", "password"));
     }
 }

@@ -130,7 +130,8 @@ public class ProductoServiceImpl implements ProductoService {
     @Transactional
     public void delete(Long id) {
         Producto producto = findProductoById(id);
-        productoRepository.delete(producto);
+        producto.setActivo(false);
+        productoRepository.save(producto);
     }
 
     private Producto findProductoById(Long id) {

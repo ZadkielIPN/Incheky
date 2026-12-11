@@ -8,6 +8,7 @@ import org.handel.incheki.mappers.AbastecimientoMapper;
 import org.handel.incheki.model.Abastecimiento;
 import org.handel.incheki.model.DetalleAbastecimiento;
 import org.handel.incheki.model.Producto;
+import org.handel.incheki.model.Proveedor;
 import org.handel.incheki.repository.AbastecimientoRepository;
 import org.handel.incheki.repository.ProductoRepository;
 import org.handel.incheki.repository.ProveedorRepository;
@@ -39,9 +40,7 @@ public class AbastecimientoServiceImpl implements AbastecimientoService {
     public AbastecimientoResponse create(AbastecimientoRequest request) {
         validateDetails(request);
         Abastecimiento abastecimiento = abastecimientoMapper.toEntity(request);
-        abastecimiento.setProveedor(proveedorRepository.findById(request.getProveedorId())
-                .orElseThrow(() -> new ResourcesNotFoundException(
-                        "Proveedor con id " + request.getProveedorId() + " no encontrado")));
+        abastecimiento.setProveedor(findActiveProveedor(request.getProveedorId()));
 
         applyDetailsAndInventory(abastecimiento);
         abastecimientoRepository.save(abastecimiento);
@@ -73,9 +72,7 @@ public class AbastecimientoServiceImpl implements AbastecimientoService {
 
         restoreInventory(abastecimiento);
         abastecimientoMapper.update(request, abastecimiento);
-        abastecimiento.setProveedor(proveedorRepository.findById(request.getProveedorId())
-                .orElseThrow(() -> new ResourcesNotFoundException(
-                        "Proveedor con id " + request.getProveedorId() + " no encontrado")));
+        abastecimiento.setProveedor(findActiveProveedor(request.getProveedorId()));
         applyDetailsAndInventory(abastecimiento);
         abastecimientoRepository.flush();
         inventoryCostService.rebuildCostsFromHistory();
@@ -153,5 +150,16 @@ public class AbastecimientoServiceImpl implements AbastecimientoService {
     private Abastecimiento findAbastecimientoById(Long id) {
         return abastecimientoRepository.findById(id)
                 .orElseThrow(() -> new ResourcesNotFoundException("Abastecimiento con id " + id + " no encontrado"));
+    }
+
+    private Proveedor findActiveProveedor(Long id) {
+        Proveedor proveedor = proveedorRepository.findById(id)
+                .orElseThrow(() -> new ResourcesNotFoundException("Proveedor con id " + id + " no encontrado"));
+        if (!proveedor.isActivo()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No se puede registrar un abastecimiento con un proveedor inactivo.");
+        }
+        return proveedor;
     }
 }

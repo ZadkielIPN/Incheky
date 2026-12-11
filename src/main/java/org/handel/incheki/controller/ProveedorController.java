@@ -48,7 +48,7 @@ public class ProveedorController {
         return ResponseEntity.ok(response);
     }
 
-    @Operation(summary = "Eliminar un proveedor", security = {})
+    @Operation(summary = "Desactivar un proveedor sin borrar sus abastecimientos", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProveedor(@PathVariable Long id) {
         proveedorService.delete(id);

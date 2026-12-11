@@ -12,6 +12,7 @@ import org.handel.incheki.repository.ClienteRepository;
 import org.handel.incheki.repository.UsuarioRepository;
 import org.handel.incheki.exceptions.EmailDuplicadoException;
 import org.handel.incheki.service.ClienteService;
+import org.handel.incheki.service.UsuarioEstadoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,7 @@ public class ClienteServiceImpl implements ClienteService {
     private final ClienteRepository clienteRepository;
     private final ClienteMapper clienteMapper;
     private final UsuarioRepository usuarioRepository;
+    private final UsuarioEstadoService usuarioEstadoService;
 
     @Override
     @Transactional
@@ -78,6 +80,9 @@ public class ClienteServiceImpl implements ClienteService {
 
         Cliente cliente = clienteRepository.findByUidNfc(uidNormalizado)
                 .orElseThrow(() -> new ResourcesNotFoundException("No se encontró un cliente con esa tarjeta NFC"));
+        if (!cliente.isActivo()) {
+            throw new ResourcesNotFoundException("No se encontró un cliente con esa tarjeta NFC");
+        }
         return clienteMapper.toResponse(cliente);
     }
 
@@ -102,8 +107,7 @@ public class ClienteServiceImpl implements ClienteService {
     @Transactional
     public void delete(Long id) {
         Cliente cliente = findClienteById(id);
-
-        clienteRepository.delete(cliente);
+        usuarioEstadoService.cambiarEstado(cliente, false);
     }
 
     private Cliente findClienteById(Long id) {

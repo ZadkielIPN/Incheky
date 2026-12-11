@@ -12,6 +12,7 @@ import org.handel.incheki.mappers.AdministradorMapper;
 import org.handel.incheki.repository.AdministradorRepository;
 import org.handel.incheki.repository.UsuarioRepository;
 import org.handel.incheki.service.AdministradorService;
+import org.handel.incheki.service.UsuarioEstadoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class AdministradorServiceImpl implements AdministradorService {
     private final AdministradorRepository administradorRepository;
     private final UsuarioRepository usuarioRepository;
     private final AdministradorMapper administradorMapper;
+    private final UsuarioEstadoService usuarioEstadoService;
 
     @Override
     @Transactional
@@ -82,8 +84,7 @@ public class AdministradorServiceImpl implements AdministradorService {
     @Transactional
     public void delete(Long id) {
         Administrador administrador = findAdministradorById(id);
-
-        administradorRepository.delete(administrador);
+        usuarioEstadoService.cambiarEstado(administrador, false);
     }
 
     @Override

@@ -43,6 +43,10 @@ public abstract class Usuario {
     @Enumerated(EnumType.STRING)
     private Rol rol;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean activo = true;
+
     @Column(name = "uid_nfc", unique = true)
     private String uidNfc;
 }

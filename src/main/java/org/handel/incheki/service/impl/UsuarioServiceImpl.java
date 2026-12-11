@@ -9,6 +9,7 @@ import org.handel.incheki.enums.Rol;
 import org.handel.incheki.exceptions.ResourcesNotFoundException;
 import org.handel.incheki.mappers.UsuarioMapper;
 import org.handel.incheki.repository.UsuarioRepository;
+import org.handel.incheki.service.UsuarioEstadoService;
 import org.handel.incheki.service.UsuarioService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +23,7 @@ import java.util.Locale;
 public class UsuarioServiceImpl implements UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioMapper usuarioMapper;
+    private final UsuarioEstadoService usuarioEstadoService;
 
     @Override
     @Transactional(readOnly = true)
@@ -38,7 +40,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailNormalizado)
                 .orElseThrow(() -> new ResourcesNotFoundException("Email o contraseña incorrectos"));
 
-        if (!usuario.getContrasena().equals(contrasena)) {
+        if (!usuario.getContrasena().equals(contrasena) || !usuario.isActivo()) {
             throw new ResourcesNotFoundException("Email o contraseña incorrectos");
         }
 
@@ -51,6 +53,10 @@ public class UsuarioServiceImpl implements UsuarioService {
         String uidNormalizado = validarUidNfc(uidNfc);
         Usuario usuario = usuarioRepository.findByUidNfc(uidNormalizado)
                 .orElseThrow(() -> new ResourcesNotFoundException("Tarjeta NFC no registrada"));
+
+        if (!usuario.isActivo()) {
+            throw new ResourcesNotFoundException("Tarjeta NFC no registrada");
+        }
 
         return usuarioMapper.toSession(usuario);
     }
@@ -123,8 +129,15 @@ public class UsuarioServiceImpl implements UsuarioService {
     @Transactional
     public void delete(Long id) {
         Usuario user = findUserById(id);
+        usuarioEstadoService.cambiarEstado(user, false);
+    }
 
-        usuarioRepository.delete(user);
+    @Override
+    @Transactional
+    public UsuarioResponse updateActive(Long id, boolean activo) {
+        Usuario user = findUserById(id);
+        Usuario updatedUser = usuarioEstadoService.cambiarEstado(user, activo);
+        return usuarioMapper.toResponse(updatedUser);
     }
 
     private Usuario findUserById(Long id) {

@@ -19,6 +19,7 @@ import org.handel.incheki.service.impl.AdministradorServiceImpl;
 import org.handel.incheki.service.impl.CajeroServiceImpl;
 import org.handel.incheki.service.impl.ClienteServiceImpl;
 import org.handel.incheki.service.impl.UsuarioServiceImpl;
+import org.handel.incheki.service.UsuarioEstadoService;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -44,7 +45,8 @@ class EmailDuplicadoServiceTest {
         when(clienteMapper.toEntity(request)).thenReturn(cliente);
 
         ClienteServiceImpl service =
-                new ClienteServiceImpl(clienteRepository, clienteMapper, usuarioRepository);
+                new ClienteServiceImpl(
+                        clienteRepository, clienteMapper, usuarioRepository, mock(UsuarioEstadoService.class));
 
         assertThrows(EmailDuplicadoException.class, () -> service.create(request));
     }
@@ -62,7 +64,8 @@ class EmailDuplicadoServiceTest {
                 .thenReturn(Optional.of(existente));
 
         CajeroServiceImpl service =
-                new CajeroServiceImpl(cajeroRepository, cajeroMapper, usuarioRepository);
+                new CajeroServiceImpl(
+                        cajeroRepository, cajeroMapper, usuarioRepository, mock(UsuarioEstadoService.class));
 
         assertThrows(EmailDuplicadoException.class, () -> service.create(request));
     }
@@ -81,7 +84,8 @@ class EmailDuplicadoServiceTest {
 
         AdministradorServiceImpl service =
                 new AdministradorServiceImpl(
-                        administradorRepository, usuarioRepository, administradorMapper);
+                        administradorRepository, usuarioRepository, administradorMapper,
+                        mock(UsuarioEstadoService.class));
 
         assertThrows(EmailDuplicadoException.class, () -> service.create(request));
     }
@@ -98,7 +102,7 @@ class EmailDuplicadoServiceTest {
         org.handel.incheki.mappers.UsuarioMapper usuarioMapper =
                 mock(org.handel.incheki.mappers.UsuarioMapper.class);
         UsuarioServiceImpl service =
-                new UsuarioServiceImpl(usuarioRepository, usuarioMapper);
+                new UsuarioServiceImpl(usuarioRepository, usuarioMapper, mock(UsuarioEstadoService.class));
         org.handel.incheki.dtos.request.UsuarioProfileRequest request =
                 new org.handel.incheki.dtos.request.UsuarioProfileRequest();
         request.setNombre("Usuario");

@@ -50,7 +50,7 @@ public class AdministradorController {
         return ResponseEntity.ok(response);
     }
 
-    @Operation(summary = "Eliminar un administrador", security = {})
+    @Operation(summary = "Desactivar un administrador", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAdministrador(@PathVariable Long id) {
         administradorService.delete(id);

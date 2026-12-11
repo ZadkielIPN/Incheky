@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
 import org.handel.incheki.dtos.request.TarjetaNfcRequest;
+import org.handel.incheki.dtos.request.UsuarioEstadoRequest;
 import org.handel.incheki.dtos.response.UsuarioResponse;
 import org.handel.incheki.enums.Rol;
 import org.handel.incheki.service.UsuarioService;
@@ -44,10 +45,18 @@ public class UsuarioController {
         return ResponseEntity.ok(response);
     }
 
-    @Operation(summary = "Eliminar un usuario", security = {})
+    @Operation(summary = "Desactivar un usuario", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUsuario(@PathVariable Long id) {
         usuarioService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Cambiar el estado de un usuario", security = {})
+    @PatchMapping("/{id}/estado")
+    public ResponseEntity<UsuarioResponse> updateEstadoUsuario(
+            @PathVariable Long id,
+            @Valid @RequestBody UsuarioEstadoRequest request) {
+        return ResponseEntity.ok(usuarioService.updateActive(id, request.getActivo()));
     }
 }

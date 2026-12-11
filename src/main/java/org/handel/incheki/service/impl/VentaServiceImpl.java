@@ -119,9 +119,9 @@ public class VentaServiceImpl implements VentaService {
     @Override
     @Transactional
     public void delete(Long id) {
-        Venta venta = findVentaById(id);
-
-        ventaRepository.delete(venta);
+        throw new ResponseStatusException(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "Las ventas registradas no se pueden eliminar.");
     }
 
     private void validateUser(VentaRequest request) {
@@ -139,12 +139,14 @@ public class VentaServiceImpl implements VentaService {
             throw new IllegalArgumentException("Debes seleccionar un cajero.");
         }
         return cajeroRepository.findById(cajeroId)
-                .orElseThrow(() -> new ResourcesNotFoundException("Cajero no encontrado."));
+                .filter(Cajero::isActivo)
+                .orElseThrow(() -> new ResourcesNotFoundException("Cajero no encontrado o inactivo."));
     }
 
     private Cliente getCliente(Long clienteId) {
         return clienteRepository.findById(clienteId)
-                .orElseThrow(() -> new ResourcesNotFoundException("Cliente no encontrado."));
+                .filter(Cliente::isActivo)
+                .orElseThrow(() -> new ResourcesNotFoundException("Cliente no encontrado o inactivo."));
     }
 
     private void validarProductosUnicos(VentaRequest request) {

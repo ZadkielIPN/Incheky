@@ -48,7 +48,7 @@ public class DetalleAbastecimientoController {
         return ResponseEntity.ok(response);
     }
 
-    @Operation(summary = "Eliminar un detalle de abastecimiento", security = {})
+    @Operation(summary = "Eliminar detalle de abastecimiento (operación no permitida)", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteDetalleAbastecimiento(@PathVariable Long id) {
         detalleDetalleAbastecimientoService.delete(id);

@@ -4,7 +4,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.handel.incheki.dtos.UsuarioSession;
 import org.handel.incheki.enums.Rol;
+import org.handel.incheki.model.Usuario;
+import org.handel.incheki.repository.UsuarioRepository;
 import org.jspecify.annotations.NonNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,7 +18,9 @@ import java.util.regex.Pattern;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
+@RequiredArgsConstructor
 public class ApiAuthorizationInterceptor implements HandlerInterceptor {
+    private final UsuarioRepository usuarioRepository;
     private static final Pattern TICKET_PATH = Pattern.compile("^/api/ventas/\\d+/ticket$");
 
     @Override
@@ -33,11 +38,17 @@ public class ApiAuthorizationInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        Object value = request.getSession(false) == null
-                ? null
-                : request.getSession(false).getAttribute("usuarioLogueado");
+        var session = request.getSession(false);
+        Object value = session == null ? null : session.getAttribute("usuarioLogueado");
         if (!(value instanceof UsuarioSession user)) {
             throw new ResponseStatusException(UNAUTHORIZED, "Debes iniciar sesión");
+        }
+        Usuario persistedUser = usuarioRepository.findById(user.getId()).orElse(null);
+        if (persistedUser == null || !persistedUser.isActivo()) {
+            if (session != null) {
+                session.invalidate();
+            }
+            throw new ResponseStatusException(UNAUTHORIZED, "La sesión ya no está activa");
         }
 
         Set<Rol> allowedRoles = allowedRoles(apiPath, request.getMethod());

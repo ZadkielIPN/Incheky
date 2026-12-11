@@ -60,7 +60,7 @@ public class ProductoController {
         return ResponseEntity.ok(productoService.update(id, request, file));
     }
 
-    @Operation(summary = "Eliminar un producto", security = {})
+    @Operation(summary = "Desactivar un producto sin borrar su historial", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProducto(@PathVariable Long id) {
         productoService.delete(id);

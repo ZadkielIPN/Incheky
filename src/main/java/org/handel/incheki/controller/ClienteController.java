@@ -56,7 +56,7 @@ public class ClienteController {
         return ResponseEntity.ok(response);
     }
 
-    @Operation(summary = "Eliminar un cliente", security = {})
+    @Operation(summary = "Desactivar un cliente", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCliente(@PathVariable Long id) {
         clienteService.delete(id);

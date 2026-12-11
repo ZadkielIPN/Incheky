@@ -17,5 +17,6 @@ public class UsuarioResponse {
     private String apellido;
     private String email;
     private Rol rol;
+    private boolean activo;
     private String uidNfc;
 }

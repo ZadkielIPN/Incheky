@@ -10,8 +10,10 @@ import org.handel.incheki.repository.DetalleVentaRepository;
 import org.handel.incheki.service.DetalleVentaService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -57,9 +59,9 @@ public class DetalleVentaServiceImpl implements DetalleVentaService {
     @Override
     @Transactional
     public void delete(Long id) {
-        DetalleVenta detalleVenta = findDetalleVentaById(id);
-
-        detalleVentaRepository.delete(detalleVenta);
+        throw new ResponseStatusException(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "Los detalles de venta registrados no se pueden eliminar.");
     }
 
     private DetalleVenta findDetalleVentaById(Long id) {

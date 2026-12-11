@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfig {
     @Bean
-    public OpenAPI escuelaOpenAPI() {
+    public OpenAPI inchekyOpenAPI() {
         return new OpenAPI( )
                 .info( new Info( )
                         .title("API REST - Incheky")
@@ -33,7 +33,7 @@ public class OpenApiConfig {
                 )
         );
     }
-    
+
     /**
      * Documenta la autenticación por sesión sin asumir que todos los endpoints
      * requieren iniciar sesión. Los endpoints públicos se representan con una
@@ -52,6 +52,7 @@ public class OpenApiConfig {
             requireSession(openApi, "/api/auth/logout", io.swagger.v3.oas.models.PathItem.HttpMethod.POST);
             requireSession(openApi, "/api/auth/me", io.swagger.v3.oas.models.PathItem.HttpMethod.GET);
             requireSession(openApi, "/api/auth/me", io.swagger.v3.oas.models.PathItem.HttpMethod.PUT);
+            requireSession(openApi, "/api/usuarios/{id}/estado", io.swagger.v3.oas.models.PathItem.HttpMethod.PATCH);
             requireSession(openApi, "/api/ventas/mis-compras", io.swagger.v3.oas.models.PathItem.HttpMethod.GET);
             requireSession(openApi, "/api/ventas", io.swagger.v3.oas.models.PathItem.HttpMethod.POST);
             requireSession(openApi, "/api/ventas/{id}/ticket", io.swagger.v3.oas.models.PathItem.HttpMethod.GET);

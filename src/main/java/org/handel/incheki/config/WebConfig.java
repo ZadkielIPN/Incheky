@@ -6,12 +6,17 @@ import java.nio.file.Paths;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import lombok.RequiredArgsConstructor;
+import org.handel.incheki.repository.UsuarioRepository;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
+@RequiredArgsConstructor
 public class WebConfig implements WebMvcConfigurer {
+
+    private final UsuarioRepository usuarioRepository;
 
     @Value("${app.upload.dir:uploads}")
     private String uploadDir;
@@ -35,7 +40,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new ApiAuthorizationInterceptor())
+        registry.addInterceptor(new ApiAuthorizationInterceptor(usuarioRepository))
                 .addPathPatterns("/api/**");
     }
 }

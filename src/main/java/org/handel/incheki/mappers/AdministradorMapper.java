@@ -13,6 +13,7 @@ public interface AdministradorMapper {
     @Mapping(target = "numeroAdministrador", ignore = true)
     @BeanMapping(builder = @Builder(disableBuilder = true))
     @Mapping(target = "rol", ignore = true)
+    @Mapping(target = "activo", ignore = true)
     Administrador toEntity(AdministradorCreateRequest request);
 
     AdministradorResponse toResponse(Administrador entity);
@@ -22,5 +23,6 @@ public interface AdministradorMapper {
     @Mapping(target = "numeroAdministrador", ignore = true)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "contrasena", ignore = true)
+    @Mapping(target = "activo", ignore = true)
     void update(AdministradorUpdateRequest request, @MappingTarget Administrador administrador);
 }

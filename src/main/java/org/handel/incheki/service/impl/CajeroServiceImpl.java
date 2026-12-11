@@ -12,6 +12,7 @@ import org.handel.incheki.model.Cajero;
 import org.handel.incheki.repository.CajeroRepository;
 import org.handel.incheki.repository.UsuarioRepository;
 import org.handel.incheki.service.CajeroService;
+import org.handel.incheki.service.UsuarioEstadoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class CajeroServiceImpl implements CajeroService {
     private final CajeroRepository cajeroRepository;
     private final CajeroMapper cajeroMapper;
     private final UsuarioRepository usuarioRepository;
+    private final UsuarioEstadoService usuarioEstadoService;
 
     @Override
     @Transactional
@@ -76,6 +78,9 @@ public class CajeroServiceImpl implements CajeroService {
 
         Cajero cajero = cajeroRepository.findByUidNfc(uidNormalizado)
                 .orElseThrow(() -> new ResourcesNotFoundException("No se encontró un cajero con esa tarjeta NFC"));
+        if (!cajero.isActivo()) {
+            throw new ResourcesNotFoundException("No se encontró un cajero con esa tarjeta NFC");
+        }
         return cajeroMapper.toResponse(cajero);
     }
 
@@ -100,8 +105,7 @@ public class CajeroServiceImpl implements CajeroService {
     @Transactional
     public void delete(Long id) {
         Cajero cajero = findCajeroById(id);
-
-        cajeroRepository.delete(cajero);
+        usuarioEstadoService.cambiarEstado(cajero, false);
     }
 
     private Cajero findCajeroById(Long id) {

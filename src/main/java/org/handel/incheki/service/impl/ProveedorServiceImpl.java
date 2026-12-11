@@ -62,8 +62,8 @@ public class ProveedorServiceImpl implements ProveedorService {
     @Transactional
     public void delete(Long id) {
         Proveedor proveedor = findProveedorById(id);
-
-        proveedorRepository.delete(proveedor);
+        proveedor.setActivo(false);
+        proveedorRepository.save(proveedor);
     }
 
     private Proveedor findProveedorById(Long id) {

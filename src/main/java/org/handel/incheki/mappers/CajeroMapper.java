@@ -18,6 +18,7 @@ public interface CajeroMapper {
     @BeanMapping(builder = @Builder(disableBuilder = true))
     @Mapping(target = "rol", ignore = true)
     @Mapping(target = "numeroEmpleado", ignore = true)
+    @Mapping(target = "activo", ignore = true)
     Cajero toEntity(CajeroCreateRequest request);
 
     CajeroResponse toResponse(Cajero entity);
@@ -27,5 +28,6 @@ public interface CajeroMapper {
     @Mapping(target = "rol", ignore = true)
     @Mapping(target = "numeroEmpleado", ignore = true)
     @Mapping(target = "contrasena", ignore = true)
+    @Mapping(target = "activo", ignore = true)
     void update(CajeroUpdateRequest request, @MappingTarget Cajero cajero);
 }
