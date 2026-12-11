@@ -1,5 +1,7 @@
 package org.handel.incheki.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class EmailController {
     private final EmailService emailService;
 
+        @Operation(summary = "Solicitar el envío por correo del ticket de una venta", security = {})
     @PostMapping("/ticket/{ventaId}")
     public ResponseEntity<String> enviarTicketPorCorreo(
             @PathVariable Long ventaId,
