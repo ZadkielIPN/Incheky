@@ -51,3 +51,12 @@ These instructions apply to all work in this repository.
 
 ## Skills
 Load the relevant skill in `.github/skills/` for backend implementation, database changes, API contract changes, code review, testing, Git identity or security work.
+
+
+## Coordinación de los tres clientes
+- Backend: https://github.com/ZadkielIPN/Incheky (master).
+- Angular: https://github.com/ZadkielIPN/InchekyAngular (master).
+- Android: https://github.com/ZadkielIPN/InchekyAndroid (main).
+- Para cambios de API/autenticación, inspecciona también los consumidores Angular y Android cuando tengas acceso. Las Skills no se sincronizan entre repositorios automáticamente.
+- Sigue `CROSS_CLIENT_COORDINATION.md` y la Skill `incheky-api-contract`; no afirmes compatibilidad de un cliente que no hayas inspeccionado.
+- OpenAPI debe reflejar la implementación real. No inventes una especificación ni supongas que existe un archivo estático compartido.
