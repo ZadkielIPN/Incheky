@@ -19,14 +19,14 @@ import org.springframework.web.bind.annotation.*;
 public class UsuarioController {
     private final UsuarioService usuarioService;
 
-        @Operation(summary = "Consultar un usuario por identificador", security = {})
+    @Operation(summary = "Consultar un usuario por identificador", security = {})
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioResponse> getUsuarioById(@PathVariable Long id) {
         UsuarioResponse response = usuarioService.findById(id);
         return ResponseEntity.ok(response);
     }
 
-        @Operation(summary = "Listar usuarios con filtros y paginación", security = {})
+    @Operation(summary = "Listar usuarios con filtros y paginación", security = {})
     @GetMapping
     public ResponseEntity<Page<UsuarioResponse>> getAllUsuarios(@RequestParam(required = false) Rol rol,
                                                                 @RequestParam(required = false) String q,
@@ -35,7 +35,7 @@ public class UsuarioController {
         return ResponseEntity.ok(response);
     }
 
-        @Operation(summary = "Asignar una tarjeta NFC a un usuario", security = {})
+    @Operation(summary = "Asignar una tarjeta NFC a un usuario", security = {})
     @PatchMapping("/{id}/tarjeta-nfc")
     public ResponseEntity<UsuarioResponse> asignarTarjetaNfc(
             @PathVariable Long id,
@@ -44,7 +44,7 @@ public class UsuarioController {
         return ResponseEntity.ok(response);
     }
 
-        @Operation(summary = "Eliminar un usuario", security = {})
+    @Operation(summary = "Eliminar un usuario", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUsuario(@PathVariable Long id) {
         usuarioService.delete(id);
