@@ -19,14 +19,14 @@ import org.springframework.web.bind.annotation.*;
 public class PromocionController {
     private final PromocionService promocionService;
 
-        @Operation(summary = "Consultar una promoción por identificador", security = {})
+    @Operation(summary = "Consultar una promoción por identificador", security = {})
     @GetMapping("/{id}")
     public ResponseEntity<PromocionResponse> getPromocionById(@PathVariable Long id) {
         PromocionResponse response = promocionService.findById(id);
         return ResponseEntity.ok(response);
     }
 
-        @Operation(summary = "Listar promociones con filtros y paginación", security = {})
+    @Operation(summary = "Listar promociones con filtros y paginación", security = {})
     @GetMapping
     public ResponseEntity<Page<PromocionResponse>> getAllPromociones(
             @RequestParam(required = false) String q, Pageable pageable) {
@@ -34,21 +34,21 @@ public class PromocionController {
         return ResponseEntity.ok(response);
     }
 
-        @Operation(summary = "Registrar una promoción", security = {})
+    @Operation(summary = "Registrar una promoción", security = {})
     @PostMapping
     public ResponseEntity<PromocionResponse> createPromocion(@Valid @RequestBody PromocionRequest request) {
         PromocionResponse response = promocionService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-        @Operation(summary = "Actualizar una promoción", security = {})
+    @Operation(summary = "Actualizar una promoción", security = {})
     @PutMapping("/{id}")
     public ResponseEntity<PromocionResponse> updatePromocion(@PathVariable Long id, @Valid @RequestBody PromocionRequest request) {
         PromocionResponse response = promocionService.update(id, request);
         return ResponseEntity.ok(response);
     }
 
-        @Operation(summary = "Eliminar una promoción", security = {})
+    @Operation(summary = "Eliminar una promoción", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePromocion(@PathVariable Long id) {
         promocionService.delete(id);
