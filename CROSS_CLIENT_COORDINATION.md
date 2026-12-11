@@ -26,7 +26,16 @@ Coordina los tres repositorios cuando se modifique alguno de estos elementos:
 7. No afirmar que las Skills se comunican automáticamente: Copilot debe tener acceso a cada repositorio o se deben suministrar los archivos relevantes.
 
 ## Autenticación
-El comportamiento actual documentado es sesión HTTP con `JSESSIONID`; verificar siempre la implementación vigente. Spring Security está planeado, no debe tratarse como ya implementado. No inferir JWT, OAuth, sesiones stateless ni cambios de CSRF/cookies. Toda migración requiere diseño backend explícito y actualización coordinada de Angular y Android.
+
+La arquitectura objetivo aprobada es JWT bearer access tokens validados por Spring Security. La implementación actual puede seguir usando sesión HTTP con JSESSIONID; verifica el código y el OpenAPI real antes de afirmar que JWT está activo o cambiar cualquier cliente.
+
+- Backend es la fuente de verdad para token issuer, claims, validación, refresh, rotación, revocación, logout, roles/permisos, ámbito de sucursal y respuestas 401/403.
+- Completa el Plan definido en `.github/prompts/jwt-migration-plan.prompt.md` y revisa `docs/architecture/ADR-001-jwt-authentication.md` antes de implementar.
+- Angular mantiene access tokens en memoria y su refresh transport debe resolver dominios Azure, BFF/dominios same-site o cookie HttpOnly/Secure, SameSite, CORS y CSRF.
+- Android usa Bearer tokens y protege refresh credentials con Android Keystore. No copies en Android la estrategia de cookies del navegador.
+- Conserva login estándar y NFC, usuarios inactivos, roles/permisos y restricciones por sucursal.
+- Diseña rollout/rollback para versiones Android instaladas que todavía usen JSESSIONID. No retires compatibilidad anterior antes de criterios de adopción definidos.
+- Actualiza cada repositorio afectado en cambios separados y consume el OpenAPI generado real.
 
 ## Cambios no compatibles
 No renombrar ni eliminar campos/endpoints, cambiar status codes, permisos o comportamiento de sesión sin:
