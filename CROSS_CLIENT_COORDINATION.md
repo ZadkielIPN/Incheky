@@ -30,7 +30,7 @@ Coordina los tres repositorios cuando se modifique alguno de estos elementos:
 La arquitectura objetivo aprobada es JWT bearer access tokens validados por Spring Security. La implementación actual puede seguir usando sesión HTTP con JSESSIONID; verifica el código y el OpenAPI real antes de afirmar que JWT está activo o cambiar cualquier cliente.
 
 - Backend es la fuente de verdad para token issuer, claims, validación, refresh, rotación, revocación, logout, roles/permisos, ámbito de sucursal y respuestas 401/403.
-- Completa el Plan definido en `.github/prompts/jwt-migration-plan.prompt.md` y revisa `docs/architecture/ADR-001-jwt-authentication.md` antes de implementar.
+- Planifica la Fase 02 con `/planificar-fase` y revisa `docs/architecture/ADR-001-jwt-authentication.md` antes de implementar la migración.
 - Angular mantiene access tokens en memoria y su refresh transport debe resolver dominios Azure, BFF/dominios same-site o cookie HttpOnly/Secure, SameSite, CORS y CSRF.
 - Android usa Bearer tokens y protege refresh credentials con Android Keystore. No copies en Android la estrategia de cookies del navegador.
 - Conserva login estándar y NFC, usuarios inactivos, roles/permisos y restricciones por sucursal.
@@ -49,3 +49,24 @@ La documentación Swagger/OpenAPI del backend debe reflejar el comportamiento im
 
 ## CI
 Los workflows de cada repositorio deben ejecutar sus propias pruebas/builds. Una verificación cruzada de contratos puede añadirse después de establecer una especificación OpenAPI estable y versionada. No bloquear despliegues con verificaciones inexistentes o ficticias.
+
+
+## Roadmap por fases y flujo de entrega
+
+El roadmap completo está en docs/roadmap/PLAN-MAESTRO-INCH​​EKY.md. Las copias de los tres repositorios deben mantenerse idénticas. Todas las fases están pendientes de auditoría hasta contrastarlas con el código.
+
+Usa los tres prompts reutilizables de .github/prompts/:
+- /planificar-fase: Plan mode, inspección y propuesta de una fase; no cambia archivos.
+- /implementar-fase: Agent mode, implementa únicamente el plan aprobado.
+- /auditar-fase: revisión de solo lectura antes de integrar.
+
+No crear un prompt por fase. El identificador y alcance se toman del roadmap.
+
+### Ramas, CI y despliegue
+
+- Backend y Angular: ramas feature y PR hacia master. Android: rama feature y PR hacia main.
+- CI de backend y Angular valida pushes a ramas de trabajo y Pull Requests; esas validaciones no despliegan.
+- Azure App Service y Azure Static Web Apps solo reciben despliegues automáticos después de un push a master tras el merge.
+- Los cambios solo de documentación, Skills, instrucciones o prompts se excluyen de workflows de despliegue. No se excluyen de la validación de PR.
+- No deshabilitar Actions por fase ni ejecutar despliegues desde ramas feature.
+- Agrupar cambios de fase en un commit coherente por repositorio, no un commit por archivo.

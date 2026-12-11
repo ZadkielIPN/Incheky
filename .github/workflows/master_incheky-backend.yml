@@ -1,16 +1,48 @@
-
 name: Build and deploy JAR app to Azure Web App - Incheky-Backend
 
 on:
   push:
     branches:
       - master
-  workflow_dispatch:
+    # Docs/agent-guidance-only changes must not redeploy the application.
+    # If a commit includes both code and documentation, this workflow still runs.
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.github/prompts/**'
+      - '.github/skills/**'
+      - '.github/copilot-instructions.md'
+      - 'CROSS_CLIENT_COORDINATION.md'
+      - 'README.md'
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-24.04
-
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: incheky_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      DB_HOST: 127.0.0.1
+      DB_NAME: incheky_db
+      DB_USER: root
+      DB_PASSWORD: root
+      MAIL_PASSWORD: ci-placeholder
+      CORS_ALLOWED_ORIGINS: http://localhost:4200
+      UPLOAD_DIR: /tmp/incheky-uploads
+      SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/incheky_db?serverTimezone=America/Mexico_City
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -19,26 +51,29 @@ jobs:
         uses: actions/setup-java@v5
         with:
           java-version: '25'
-          distribution: 'temurin'
+          distribution: temurin
           cache: maven
 
-      - name: Build with Maven
-        run: mvn clean package -DskipTests
+      - name: Prepare temporary uploads directory
+        run: mkdir -p /tmp/incheky-uploads
+
+      - name: Run tests and build
+        run: mvn --batch-mode --no-transfer-progress clean verify
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: java-app
           path: target/*.jar
+          if-no-files-found: error
 
   deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     needs: build
-
     permissions:
       id-token: write
       contents: read
-
     steps:
       - name: Download artifact
         uses: actions/download-artifact@v4
