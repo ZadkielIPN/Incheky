@@ -13,8 +13,8 @@
     </parent>
 
     <groupId>org.handel</groupId>
-    <artifactId>Incheki</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <artifactId>Incheky</artifactId>
+    <version>1.0.0</version>
 
     <name>Incheki</name>
     <description>Incheki</description>
