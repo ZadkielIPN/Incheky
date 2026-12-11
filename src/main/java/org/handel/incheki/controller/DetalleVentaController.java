@@ -20,35 +20,35 @@ public class DetalleVentaController {
     private final DetalleVentaService detalleVentaService;
 
 
-        @Operation(summary = "Consultar un detalle de venta por identificador", security = {})
+    @Operation(summary = "Consultar un detalle de venta por identificador", security = {})
     @GetMapping("/{id}")
     public ResponseEntity<DetalleVentaResponse> getDetalleVentaById(@PathVariable Long id) {
         DetalleVentaResponse response = detalleVentaService.findById(id);
         return ResponseEntity.ok(response);
     }
 
-        @Operation(summary = "Listar detalles de venta paginados", security = {})
+    @Operation(summary = "Listar detalles de venta paginados", security = {})
     @GetMapping
     public ResponseEntity<Page<DetalleVentaResponse>> getAllDetalleVentas(Pageable pageable) {
         Page<DetalleVentaResponse> response = detalleVentaService.findAll(pageable);
         return ResponseEntity.ok(response);
     }
 
-        @Operation(summary = "Registrar un detalle de venta", security = {})
+    @Operation(summary = "Registrar un detalle de venta", security = {})
     @PostMapping
     public ResponseEntity<DetalleVentaResponse> createDetalleVenta(@Valid @RequestBody DetalleVentaRequest request) {
         DetalleVentaResponse response = detalleVentaService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-        @Operation(summary = "Actualizar un detalle de venta", security = {})
+    @Operation(summary = "Actualizar un detalle de venta", security = {})
     @PutMapping("/{id}")
     public ResponseEntity<DetalleVentaResponse> updateDetalleVenta(@PathVariable Long id, @Valid @RequestBody DetalleVentaRequest request) {
         DetalleVentaResponse response = detalleVentaService.update(id, request);
         return ResponseEntity.ok(response);
     }
 
-        @Operation(summary = "Eliminar un detalle de venta", security = {})
+    @Operation(summary = "Eliminar un detalle de venta", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteDetalleVenta(@PathVariable Long id) {
         detalleVentaService.delete(id);
