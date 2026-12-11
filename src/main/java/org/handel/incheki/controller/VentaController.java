@@ -1,5 +1,8 @@
 package org.handel.incheki.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,12 +29,14 @@ public class VentaController {
     private final VentaService ventaService;
     private final PDFService pdfService;
 
+    @Operation(summary = "Consultar una venta por identificador", security = {})
     @GetMapping("/{id}")
     public ResponseEntity<VentaResponse> getVentaById(@PathVariable Long id) {
         VentaResponse response = ventaService.findById(id);
         return ResponseEntity.ok(response);
     }
 
+    @Operation(summary = "Listar ventas con filtros y paginación", security = {})
     @GetMapping
     public ResponseEntity<Page<VentaResponse>> getAllVentas(
             @RequestParam(required = false) String q,
@@ -42,6 +47,7 @@ public class VentaController {
         return ResponseEntity.ok(response);
     }
 
+    @Operation(summary = "Consultar las compras del cliente autenticado", security = @SecurityRequirement(name = "SessionCookie"))
     @GetMapping("/mis-compras")
     public ResponseEntity<Page<VentaResponse>> getMyPurchases(
             Pageable pageable,
@@ -56,6 +62,7 @@ public class VentaController {
         return ResponseEntity.ok(ventaService.findByClienteId(usuario.getId(), pageable));
     }
 
+    @Operation(summary = "Registrar una venta", security = @SecurityRequirement(name = "SessionCookie"))
     @PostMapping
     public ResponseEntity<VentaResponse> createVenta(
             @Valid @RequestBody VentaRequest request,
@@ -69,6 +76,7 @@ public class VentaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @Operation(summary = "Actualizar una venta (operación no permitida)", security = {})
     @PutMapping("/{id}")
     public ResponseEntity<VentaResponse> updateVenta(@PathVariable Long id, @Valid @RequestBody VentaRequest request) {
         throw new ResponseStatusException(
@@ -76,6 +84,7 @@ public class VentaController {
                 "Las ventas registradas no se pueden editar.");
     }
 
+    @Operation(summary = "Eliminar una venta (operación no permitida)", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteVenta(@PathVariable Long id) {
         throw new ResponseStatusException(
@@ -83,6 +92,7 @@ public class VentaController {
                 "Las ventas registradas no se pueden eliminar.");
     }
 
+    @Operation(summary = "Descargar el ticket PDF de una venta", security = @SecurityRequirement(name = "SessionCookie"))
     @GetMapping("/{id}/ticket")
     public ResponseEntity<byte[]> descargarTicketPdf(@PathVariable Long id, HttpSession session) {
         Object value = session.getAttribute("usuarioLogueado");

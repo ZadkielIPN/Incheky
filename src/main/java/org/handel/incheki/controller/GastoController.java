@@ -1,5 +1,7 @@
 package org.handel.incheki.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.handel.incheki.dtos.request.GastoRequest;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class GastoController {
     private final GastoServiceImpl gastoService;
 
+    @Operation(summary = "Registrar un gasto", security = {})
     @PostMapping
     public ResponseEntity<GastoResponse> crear(@Valid @RequestBody GastoRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(gastoService.create(request));
