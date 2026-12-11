@@ -27,10 +27,11 @@ Use for changes to Java code, Spring MVC controllers, services, repositories, en
 - Do not duplicate an existing service method or create parallel abstractions without a concrete need.
 
 ## Authentication and authorization
-- The current application uses `HttpSession` and the `usuarioLogueado` session attribute in its authentication controller.
-- Preserve login, NFC login, registration, current-user and logout semantics unless explicitly asked to change them.
-- Never assume Spring Security or JWT is configured. Inspect dependencies and configuration first.
-- Do not weaken authentication checks to make an endpoint or test pass.
+- The current baseline uses `HttpSession` and the `usuarioLogueado` session attribute; verify the current code before relying on this description.
+- Preserve login, NFC login, registration, current-user and logout semantics unless an approved task explicitly changes them.
+- Never assume Spring Security or JWT is configured. Inspect dependencies, filter chains and configuration first.
+- Spring Security adoption is planned. For any security design or migration task, load `.github/skills/incheky-security/SKILL.md`.
+- Do not weaken authentication checks to make an endpoint or test pass. Authorization must be enforced by the backend.
 
 ## Uploads and filesystem
 - Follow the existing configured upload directory and product-image subdirectory.
