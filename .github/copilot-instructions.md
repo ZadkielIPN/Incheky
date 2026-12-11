@@ -23,19 +23,21 @@ These instructions apply to all work in this repository.
 - Reuse existing mappers and exception conventions. Do not introduce a second mapping or error-handling pattern without a clear reason.
 - Keep transaction boundaries in service-layer operations and choose read-only transactions for read paths where consistent with surrounding code.
 
-## API and session behavior
-- Existing API routes use the `/api` prefix.
-- Authentication currently uses servlet `HttpSession`; the login flow stores `usuarioLogueado` in the session. Do not silently replace this with JWT, Spring Security, token storage or a different session contract.
-- Preserve response shapes, status codes, validation and cookie/session behavior unless the task explicitly changes the API contract.
-- For a change to an endpoint or DTO, check the Angular repository's corresponding consumer when access is available. If it is not available, identify the frontend compatibility risk instead of assuming it.
+## API and authentication behavior
+- Existing API routes use the /api prefix.
+- Approved target: Spring Security with JWT bearer access tokens and stateless authentication for protected REST API calls.
+- This target is not yet the live contract. The current implementation historically uses HttpSession/JSESSIONID and usuarioLogueado; preserve it until the coordinated migration is implemented, tested and released.
+- Do not invent token endpoints or payloads. The backend and generated OpenAPI are authoritative.
+- Check Angular and Android consumers for every authentication/API change.
 
-## Planned Spring Security integration
-- Spring Security is planned, but its architecture and migration scope must be explicitly decided before implementation.
-- Do not assume JWT, stateless authentication or OAuth2. Preserve the current `HttpSession`/`JSESSIONID` contract until an approved implementation changes it.
-- Before security work, inspect actual dependencies, authentication code, session behavior, user/role model, CORS, CSRF, cookies, endpoint authorization and tests.
-- Use the `incheky-security` Skill in `.github/skills/incheky-security/SKILL.md` for security design, implementation, review and migration.
-- Coordinate any API/authentication change with `ZadkielIPN/InchekyAngular` and the Android client where affected. The backend is authoritative for authorization.
-- Never disable CSRF or weaken CORS/authorization as a workaround. Test anonymous, authenticated, forbidden and session-expiration behavior.
+## JWT and Spring Security direction
+- JWT is the approved target, not an instruction to implement it without a reviewed plan.
+- Load .github/skills/incheky-security/SKILL.md and complete its Plan/decision record before implementation.
+- The Plan must compare a first-party issuer in the existing monolith with Spring Authorization Server against actual installed versions and requirements.
+- It must define access-token validation, refresh rotation/revocation, signing keys/rotation, disabled-user behavior, roles, branch/sucursal scope, Angular browser transport (including current Azure origins, SameSite, CORS and CSRF), Android Keystore storage and rollout for older Android versions.
+- Use Spring Security OAuth2 Resource Server JWT support to validate bearer access tokens if compatible with the approved design. Do not add microservices solely for JWT.
+- Preserve the current HttpSession flow until the coordinated cutover is approved and client compatibility is addressed.
+- Never log or commit passwords, access/refresh tokens, Authorization headers, cookies, private keys or production secrets. Never weaken CSRF, CORS or authorization as a workaround.
 
 ## Persistence and files
 - Inspect entity relationships, cascade settings, fetch behavior, constraints and repository queries before changing persistence.
