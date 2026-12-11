@@ -29,6 +29,14 @@ These instructions apply to all work in this repository.
 - Preserve response shapes, status codes, validation and cookie/session behavior unless the task explicitly changes the API contract.
 - For a change to an endpoint or DTO, check the Angular repository's corresponding consumer when access is available. If it is not available, identify the frontend compatibility risk instead of assuming it.
 
+## Planned Spring Security integration
+- Spring Security is planned, but its architecture and migration scope must be explicitly decided before implementation.
+- Do not assume JWT, stateless authentication or OAuth2. Preserve the current `HttpSession`/`JSESSIONID` contract until an approved implementation changes it.
+- Before security work, inspect actual dependencies, authentication code, session behavior, user/role model, CORS, CSRF, cookies, endpoint authorization and tests.
+- Use the `incheky-security` Skill in `.github/skills/incheky-security/SKILL.md` for security design, implementation, review and migration.
+- Coordinate any API/authentication change with `ZadkielIPN/InchekyAngular` and the Android client where affected. The backend is authoritative for authorization.
+- Never disable CSRF or weaken CORS/authorization as a workaround. Test anonymous, authenticated, forbidden and session-expiration behavior.
+
 ## Persistence and files
 - Inspect entity relationships, cascade settings, fetch behavior, constraints and repository queries before changing persistence.
 - Do not rename tables/columns, change identifiers, delete data, or introduce schema migrations without explicit authorization and a migration/rollback plan.
@@ -42,4 +50,4 @@ These instructions apply to all work in this repository.
 - Do not create commits, push branches or open/merge pull requests unless explicitly requested.
 
 ## Skills
-Load the relevant skill in `.github/skills/` for backend implementation, database changes, API contract changes, code review, testing or Git identity work.
+Load the relevant skill in `.github/skills/` for backend implementation, database changes, API contract changes, code review, testing, Git identity or security work.
