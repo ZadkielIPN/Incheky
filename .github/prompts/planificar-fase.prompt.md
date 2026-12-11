@@ -5,7 +5,7 @@ description: Planifica una sola fase del roadmap de Incheky con evidencia. No ed
 
 # Planificar una fase de Incheky
 
-Usa el identificador indicado por el usuario (por ejemplo, Fase 02). El roadmap completo está en docs/roadmap/PLAN-MAESTRO-INCH​​EKY.md.
+Usa el identificador indicado por el usuario (por ejemplo, Fase 02). El roadmap completo está en docs/roadmap/PLAN-MAESTRO-INCHEKY.md.
 
 ## Instrucciones
 1. Lee el roadmap, CROSS_CLIENT_COORDINATION.md, .github/copilot-instructions.md y Skills aplicables.

@@ -5,7 +5,7 @@ description: Implementa solo una fase de Incheky después de aprobar su plan.
 
 # Implementar una fase aprobada de Incheky
 
-Implementa exclusivamente la fase y el plan aprobados en esta conversación. Usa docs/roadmap/PLAN-MAESTRO-INCH​​EKY.md y CROSS_CLIENT_COORDINATION.md.
+Implementa exclusivamente la fase y el plan aprobados en esta conversación. Usa docs/roadmap/PLAN-MAESTRO-INCHEKY.md y CROSS_CLIENT_COORDINATION.md.
 
 ## Antes de editar
 1. Confirma fase, plan aprobado, repositorios involucrados y criterios de aceptación.

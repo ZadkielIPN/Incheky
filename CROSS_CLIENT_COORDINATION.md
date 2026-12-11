@@ -53,7 +53,7 @@ Los workflows de cada repositorio deben ejecutar sus propias pruebas/builds. Una
 
 ## Roadmap por fases y flujo de entrega
 
-El roadmap completo está en docs/roadmap/PLAN-MAESTRO-INCH​​EKY.md. Las copias de los tres repositorios deben mantenerse idénticas. Todas las fases están pendientes de auditoría hasta contrastarlas con el código.
+El roadmap completo está en docs/roadmap/PLAN-MAESTRO-INCHEKY.md. Las copias de los tres repositorios deben mantenerse idénticas. Todas las fases están pendientes de auditoría hasta contrastarlas con el código.
 
 Usa los tres prompts reutilizables de .github/prompts/:
 - /planificar-fase: Plan mode, inspección y propuesta de una fase; no cambia archivos.
