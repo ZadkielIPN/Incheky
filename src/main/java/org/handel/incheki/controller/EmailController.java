@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class EmailController {
     private final EmailService emailService;
 
-        @Operation(summary = "Solicitar el envío por correo del ticket de una venta", security = {})
+    @Operation(summary = "Solicitar el envío por correo del ticket de una venta", security = {})
     @PostMapping("/ticket/{ventaId}")
     public ResponseEntity<String> enviarTicketPorCorreo(
             @PathVariable Long ventaId,
