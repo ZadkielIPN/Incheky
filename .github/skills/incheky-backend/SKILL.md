@@ -1,6 +1,6 @@
 ---
 name: incheky-backend
-description: Implement or modify Incheky Java and Spring Boot backend features while preserving the repository's layered architecture, conventions, persistence behavior and session-based authentication.
+description: Implement or modify Incheky Java and Spring Boot backend features while preserving its layered architecture, API contracts and approved Spring Security/JWT target.
 ---
 
 # Incheky Backend Development
@@ -35,6 +35,7 @@ Use for changes to Java code, Spring MVC controllers, services, repositories, en
 - Enforce active-user status, role/permission checks and branch/sucursal scope on the backend.
 - Never store or log bearer tokens, refresh tokens, passwords, Authorization headers, cookies or signing secrets.
 - Do not weaken authentication or authorization to make an endpoint or test pass.
+
 ## Uploads and filesystem
 - Follow the existing configured upload directory and product-image subdirectory.
 - Validate file type and filename/path handling; never trust a client-provided path.
