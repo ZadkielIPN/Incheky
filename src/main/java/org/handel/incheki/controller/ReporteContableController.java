@@ -21,7 +21,7 @@ public class ReporteContableController {
     private final ReporteContableService reporteContableService;
     private final AjusteCostosDatosPruebaService ajusteCostosDatosPruebaService;
 
-        @Operation(summary = "Consultar el reporte contable de un periodo", security = {})
+    @Operation(summary = "Consultar el reporte contable de un periodo", security = {})
     @GetMapping("/contabilidad")
     public ResponseEntity<ReporteContableResponse> consultar(
             @RequestParam int anio,
@@ -29,7 +29,7 @@ public class ReporteContableController {
         return ResponseEntity.ok(reporteContableService.consultar(anio, mes));
     }
 
-        @Operation(summary = "Ajustar costos de datos de prueba para calcular el margen", security = {})
+    @Operation(summary = "Ajustar costos de datos de prueba para calcular el margen", security = {})
     @PostMapping("/ajustar-costos-datos-prueba-margen")
     public ResponseEntity<AjusteCostosDatosPruebaResponse> ajustarCostosDatosPruebaMargen() {
         return ResponseEntity.ok(ajusteCostosDatosPruebaService.ajustar());
