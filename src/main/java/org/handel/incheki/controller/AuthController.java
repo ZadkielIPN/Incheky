@@ -24,8 +24,7 @@ public class AuthController {
     private final UsuarioService usuarioService;
     private final ClienteService clienteService;
 
-        @Operation(summary = "Iniciar sesión con correo y contraseña", security = {})
-        @Operation(summary = "Iniciar sesión con correo y contraseña", security = {})
+    @Operation(summary = "Iniciar sesión con correo y contraseña", security = {})
     @PostMapping("/login")
     public ResponseEntity<UsuarioSession> login(@Valid @RequestBody LoginRequest loginDto,
                                                         HttpSession session) {
@@ -36,8 +35,7 @@ public class AuthController {
         return ResponseEntity.ok(usuario);
     }
 
-        @Operation(summary = "Iniciar sesión mediante tarjeta NFC", security = {})
-        @Operation(summary = "Iniciar sesión mediante tarjeta NFC", security = {})
+    @Operation(summary = "Iniciar sesión mediante tarjeta NFC", security = {})
     @PostMapping("/login/nfc")
     public ResponseEntity<UsuarioSession> loginNfc(
             @Valid @RequestBody LoginNfcRequest request,
@@ -47,16 +45,14 @@ public class AuthController {
         return ResponseEntity.ok(usuario);
     }
 
-        @Operation(summary = "Cerrar la sesión HTTP actual", security = @SecurityRequirement(name = "SessionCookie"))
-        @Operation(summary = "Cerrar la sesión HTTP actual", security = @SecurityRequirement(name = "SessionCookie"))
+    @Operation(summary = "Cerrar la sesión HTTP actual", security = @SecurityRequirement(name = "SessionCookie"))
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpSession session) {
         session.invalidate();
         return ResponseEntity.noContent().build();
     }
 
-        @Operation(summary = "Registrar un cliente e iniciar su sesión", security = {})
-        @Operation(summary = "Registrar un cliente e iniciar su sesión", security = {})
+    @Operation(summary = "Registrar un cliente e iniciar su sesión", security = {})
     @PostMapping("/register")
     public ResponseEntity<UsuarioSession> register(
             @Valid @RequestBody ClienteCreateRequest request,
@@ -67,16 +63,14 @@ public class AuthController {
         return ResponseEntity.ok(usuario);
     }
 
-        @Operation(summary = "Consultar el perfil del usuario autenticado", security = @SecurityRequirement(name = "SessionCookie"))
-        @Operation(summary = "Consultar el perfil del usuario autenticado", security = @SecurityRequirement(name = "SessionCookie))
+    @Operation(summary = "Consultar el perfil del usuario autenticado", security = @SecurityRequirement(name = "SessionCookie"))
     @GetMapping("/me")
     public ResponseEntity<UsuarioResponse> currentUser(HttpSession session) {
         UsuarioSession usuario = requireSession(session);
         return ResponseEntity.ok(usuarioService.findById(usuario.getId()));
     }
 
-        @Operation(summary = "Actualizar el perfil del usuario autenticado", security = @SecurityRequirement(name = "SessionCookie"))
-        @Operation(summary = "Actualizar el perfil del usuario autenticado", security = @SecurityRequirement(name = "SessionCookie))
+    @Operation(summary = "Actualizar el perfil del usuario autenticado", security = @SecurityRequirement(name = "SessionCookie"))
     @PutMapping("/me")
     public ResponseEntity<UsuarioResponse> updateCurrentUser(
             @Valid @RequestBody UsuarioProfileRequest request,
