@@ -27,12 +27,14 @@ Use for changes to Java code, Spring MVC controllers, services, repositories, en
 - Do not duplicate an existing service method or create parallel abstractions without a concrete need.
 
 ## Authentication and authorization
-- The current baseline uses `HttpSession` and the `usuarioLogueado` session attribute; verify the current code before relying on this description.
-- Preserve login, NFC login, registration, current-user and logout semantics unless an approved task explicitly changes them.
-- Never assume Spring Security or JWT is configured. Inspect dependencies, filter chains and configuration first.
-- Spring Security adoption is planned. For any security design or migration task, load `.github/skills/incheky-security/SKILL.md`.
-- Do not weaken authentication checks to make an endpoint or test pass. Authorization must be enforced by the backend.
-
+- Approved target: JWT bearer authentication with Spring Security for protected REST API requests. The migration is not implemented merely because this decision is documented.
+- Re-check the actual branch. The historical baseline uses HttpSession/JSESSIONID and usuarioLogueado; preserve that live behavior until the coordinated migration phase explicitly replaces it.
+- For every security task, load .github/skills/incheky-security/SKILL.md and complete the required Plan/decision record before implementation.
+- Controllers and services must use Spring Security's authenticated principal abstractions after migration, not direct HttpSession access.
+- Preserve standard login, NFC login, registration, current-user and logout semantics unless the approved contract changes them.
+- Enforce active-user status, role/permission checks and branch/sucursal scope on the backend.
+- Never store or log bearer tokens, refresh tokens, passwords, Authorization headers, cookies or signing secrets.
+- Do not weaken authentication or authorization to make an endpoint or test pass.
 ## Uploads and filesystem
 - Follow the existing configured upload directory and product-image subdirectory.
 - Validate file type and filename/path handling; never trust a client-provided path.
