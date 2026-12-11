@@ -26,15 +26,16 @@ Use for endpoint paths, HTTP methods, request/response DTOs, validation, paginat
 - Do not silently turn a protected endpoint public or redirect every 401 without checking existing UX and auth flows.
 - Keep OpenAPI documentation aligned with actual behavior when the project has an applicable configuration.
 
-## Authentication and planned Spring Security integration
-- The current session-based behavior is the compatibility baseline to verify in code; do not assume Spring Security is already configured.
-- Spring Security is planned, but do not infer JWT, stateless sessions, OAuth2 or a new login protocol from that plan.
-- Before changing authentication, verify the actual backend filter chain/configuration, session lifecycle, cookie attributes, CORS, CSRF, endpoint authorization, role/authority mapping and error responses.
-- Preserve existing endpoints, payloads, status codes and `JSESSIONID` behavior unless the migration explicitly changes the contract and coordinates all affected clients.
-- Review `.github/skills/incheky-security/SKILL.md` for the security migration checklist.
-- Coordinate changes with Angular's interceptor, `AuthService`, guards and tests, and with Android where relevant. Never claim another repository was updated unless it was actually changed.
+## Authentication contract and JWT migration
+- Approved target: Spring Security validating JWT bearer access tokens for protected REST API requests, with stateless access-token authentication after the coordinated cutover.
+- This is the target architecture, not the current runtime contract. Verify the implementation and generated OpenAPI on the target branch. Until the backend migration is implemented and released, the existing HttpSession/JSESSIONID behavior remains the compatibility baseline.
+- Before implementation, review .github/skills/incheky-security/SKILL.md and the client Skills in Angular and Android.
+- Do not invent login, refresh, logout or current-user endpoint paths, payloads, cookies or status codes. Preserve existing endpoints where practical and document any changes explicitly.
+- The backend Plan must define access-token claims/validation, refresh-token rotation and revocation, key management, disabled-user behavior, CORS, browser cookie/CSRF strategy and Android secure storage.
+- Never store access or refresh tokens in Angular localStorage/sessionStorage. Do not store Android refresh tokens in plaintext preferences.
+- Coordinate Bearer Authorization headers, refresh behavior, 401/403 semantics, logout, standard/NFC login and Android release compatibility.
+- Update OpenAPI security schemes only when the implementation really enforces them. Document refresh-cookie/CSRF behavior where applicable.
 - Backend authorization is mandatory; frontend route guards and role-based visibility are not security boundaries.
-
 ## Cross-repository coordination
 - The backend repository is `ZadkielIPN/Incheky`; the Angular client is `ZadkielIPN/InchekyAngular`.
 - Make coordinated changes in separate, clearly scoped commits/branches when both repositories need edits.
