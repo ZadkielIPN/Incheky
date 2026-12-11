@@ -20,12 +20,14 @@ public class AbastecimientoController {
     private final AbastecimientoService abastecimientoService;
 
         @Operation(summary = "Consultar un abastecimiento por identificador", security = {})
+        @Operation(summary = "Consultar un abastecimiento por identificador", security = {})
     @GetMapping("/{id}")
     public ResponseEntity<AbastecimientoResponse> getAbastecimientoById(@PathVariable Long id) {
         AbastecimientoResponse response = abastecimientoService.findById(id);
         return ResponseEntity.ok(response);
     }
 
+        @Operation(summary = "Listar abastecimientos paginados", security = {})
         @Operation(summary = "Listar abastecimientos paginados", security = {})
     @GetMapping
     public ResponseEntity<Page<AbastecimientoResponse>> getAllAbastecimientos(Pageable pageable) {
@@ -34,6 +36,7 @@ public class AbastecimientoController {
     }
 
         @Operation(summary = "Registrar un abastecimiento", security = {})
+        @Operation(summary = "Registrar un abastecimiento", security = {})
     @PostMapping
     public ResponseEntity<AbastecimientoResponse> createAbastecimiento(@Valid @RequestBody AbastecimientoRequest request) {
         AbastecimientoResponse response = abastecimientoService.create(request);
@@ -41,12 +44,14 @@ public class AbastecimientoController {
     }
 
         @Operation(summary = "Actualizar un abastecimiento", security = {})
+        @Operation(summary = "Actualizar un abastecimiento", security = {})
     @PutMapping("/{id}")
     public ResponseEntity<AbastecimientoResponse> updateAbastecimiento(@PathVariable Long id, @Valid @RequestBody AbastecimientoRequest request) {
         AbastecimientoResponse response = abastecimientoService.update(id, request);
         return ResponseEntity.ok(response);
     }
 
+        @Operation(summary = "Eliminar un abastecimiento", security = {})
         @Operation(summary = "Eliminar un abastecimiento", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAbastecimiento(@PathVariable Long id) {
