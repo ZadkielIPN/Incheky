@@ -1,5 +1,7 @@
 package org.handel.incheki.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.handel.incheki.dtos.request.ProveedorRequest;
@@ -17,12 +19,14 @@ import org.springframework.web.bind.annotation.*;
 public class ProveedorController {
     private final ProveedorService proveedorService;
 
+        @Operation(summary = "Consultar un proveedor por identificador", security = {})
     @GetMapping("/{id}")
     public ResponseEntity<ProveedorResponse> getProveedorById(@PathVariable Long id) {
         ProveedorResponse response = proveedorService.findById(id);
         return ResponseEntity.ok(response);
     }
 
+        @Operation(summary = "Listar proveedores con filtros y paginación", security = {})
     @GetMapping
     public ResponseEntity<Page<ProveedorResponse>> getAllProveedores(
             @RequestParam(required = false) String q, Pageable pageable) {
@@ -30,18 +34,21 @@ public class ProveedorController {
         return ResponseEntity.ok(response);
     }
 
+        @Operation(summary = "Registrar un proveedor", security = {})
     @PostMapping
     public ResponseEntity<ProveedorResponse> createProveedor(@Valid @RequestBody ProveedorRequest request) {
         ProveedorResponse response = proveedorService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+        @Operation(summary = "Actualizar un proveedor", security = {})
     @PutMapping("/{id}")
     public ResponseEntity<ProveedorResponse> updateProveedor(@PathVariable Long id, @Valid @RequestBody ProveedorRequest request) {
         ProveedorResponse response = proveedorService.update(id, request);
         return ResponseEntity.ok(response);
     }
 
+        @Operation(summary = "Eliminar un proveedor", security = {})
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProveedor(@PathVariable Long id) {
         proveedorService.delete(id);
