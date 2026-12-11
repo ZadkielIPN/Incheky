@@ -34,6 +34,7 @@ public class Promocion {
     private BigDecimal porcentajeDescuento;
 
     @ManyToMany(mappedBy = "promociones")
+    @Builder.Default
     private Set<Producto> productos = new HashSet<>();
 
     @NotNull
@@ -44,5 +45,6 @@ public class Promocion {
     private LocalDate fechaFin;
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean activa = true;
 }

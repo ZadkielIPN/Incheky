@@ -42,6 +42,7 @@ public class Producto {
     @DecimalMin(value = "0.0")
     @DecimalMax(value = "5.0")
     @Column(nullable = false, precision = 2, scale = 1)
+    @Builder.Default
     private BigDecimal valoracion = new BigDecimal("0.0");
 
     @NotNull
@@ -54,6 +55,7 @@ public class Producto {
     private BigDecimal costoPromedio = BigDecimal.ZERO.setScale(6);
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean activo = true;
 
     @NotBlank
@@ -78,5 +80,6 @@ public class Producto {
             joinColumns = @JoinColumn(name = "producto_id"),
             inverseJoinColumns = @JoinColumn(name = "promocion_id")
     )
+    @Builder.Default
     private Set<Promocion> promociones = new HashSet<>();
 }

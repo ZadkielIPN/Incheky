@@ -33,6 +33,7 @@ public class Abastecimiento {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
+    @Builder.Default
     private List<DetalleAbastecimiento> detalles = new ArrayList<>();
 
     @NotNull

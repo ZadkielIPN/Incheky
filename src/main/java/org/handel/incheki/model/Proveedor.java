@@ -31,5 +31,6 @@ public class Proveedor {
     private String direccion;
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean activo = true;
 }

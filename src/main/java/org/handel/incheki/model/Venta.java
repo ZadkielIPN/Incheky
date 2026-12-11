@@ -39,6 +39,7 @@ public class Venta {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
+    @Builder.Default
     private List<DetalleVenta> detalles = new ArrayList<>();
 
     @NotNull
@@ -49,16 +50,19 @@ public class Venta {
     @NotNull
     @DecimalMin(value = "0.00")
     @Column(nullable = false, name = "descuento", precision = 10, scale = 2)
+    @Builder.Default
     private BigDecimal descuento = BigDecimal.ZERO;
 
     @NotNull
     @Min(0)
     @Column(nullable = false, name = "puntos_utilizados")
+    @Builder.Default
     private Integer puntosUtilizados = 0;
 
     @NotNull
     @Min(0)
     @Column(nullable = false, name = "puntos_ganados")
+    @Builder.Default
     private Integer puntosGanados = 0;
 
     @NotNull
