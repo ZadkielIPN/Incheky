@@ -48,7 +48,7 @@ public class AuthController {
     }
 
         @Operation(summary = "Cerrar la sesión HTTP actual", security = @SecurityRequirement(name = "SessionCookie"))
-        @Operation(summary = "Cerrar la sesión HTTP actual", security = @SecurityRequirement(name = "SessionCookie))
+        @Operation(summary = "Cerrar la sesión HTTP actual", security = @SecurityRequirement(name = "SessionCookie"))
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpSession session) {
         session.invalidate();
