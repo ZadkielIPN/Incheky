@@ -41,6 +41,10 @@ JWT sigue siendo un objetivo, no una característica ya desplegada. Una sucursal
 
 **Objetivo:** obtener una línea base verificable de lo que Incheky ya hace y convertir requisitos aprobados en brechas concretas.
 
+**Estado de auditoría:** completada con bloqueos de información. Ver `docs/roadmap/FASE-00-AUDITORIA.md`.
+La auditoría confirma el backend local y los contratos remotos revisados de Angular/Android. La evidencia real de Flexible Server,
+Azure, VM, respaldos y restauraciones permanece pendiente de acceso administrativo controlado.
+
 **Alcance**
 - Revisar backend Spring Boot, Angular y Android; ramas, estructura, dependencias, configuración, pruebas, workflows y documentación.
 - Trazar los flujos actuales: autenticación estándar/NFC, estado activo de usuarios, clientes, productos, imágenes, precios, promociones, proveedores, abastecimientos, inventario, ventas, tickets/reportes y administración.
