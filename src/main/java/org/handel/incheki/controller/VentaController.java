@@ -18,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/ventas")
@@ -26,6 +27,7 @@ public class VentaController {
     private final VentaService ventaService;
     private final PDFService pdfService;
 
+    @Operation(summary = "Consultar una venta por su identificador")
     @GetMapping("/{id}")
     public ResponseEntity<VentaResponse> getVentaById(@PathVariable Long id) {
         VentaResponse response = ventaService.findById(id);
@@ -69,6 +71,7 @@ public class VentaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @Operation(summary = "Actualizar una venta (operación no permitida)")
     @PutMapping("/{id}")
     public ResponseEntity<VentaResponse> updateVenta(@PathVariable Long id, @Valid @RequestBody VentaRequest request) {
         throw new ResponseStatusException(
