@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class GastoController {
     private final GastoServiceImpl gastoService;
 
-        @Operation(summary = "Registrar un gasto", security = {})
+    @Operation(summary = "Registrar un gasto", security = {})
     @PostMapping
     public ResponseEntity<GastoResponse> crear(@Valid @RequestBody GastoRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(gastoService.create(request));
