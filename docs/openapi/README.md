@@ -20,4 +20,4 @@ Open the successful **OpenAPI contract** workflow run in GitHub Actions and down
 - The document is generated from the exact backend revision being built, not fetched from the production deployment.
 - A successful lint confirms OpenAPI document validity; it does not by itself prove behavioral compatibility with every client.
 - Breaking-change comparison and automatic client consumption are intentionally separate follow-up steps. Do not treat this artifact as a compatibility-diff result.
-- The current authentication contract remains HTTP session cookie `JSESSIONID`. Spring Security is not implemented by this workflow.
+- The generated document always reflects the code revision under test. JWT bearer authentication is the approved target architecture, but until the backend migration is implemented this workflow must continue to describe the actual session-cookie contract (`JSESSIONID`). Never label a contract as JWT before the implementation and security tests enforce it.
