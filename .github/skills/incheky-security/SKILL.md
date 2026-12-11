@@ -1,93 +1,126 @@
 ---
 name: incheky-security
-description: Use when designing, implementing, reviewing, testing, or migrating authentication and authorization in the Incheky Spring Boot backend, including the planned Spring Security integration.
+description: Design, implement, review and test the approved JWT authentication and authorization architecture for the Incheky Spring Boot backend, including coordinated Angular and Android clients.
 ---
 
 # Incheky Security
 
-## Objective
+## Objective and approved direction
 
-Protect Incheky's backend while preserving compatibility with its existing clients and API contract. This Skill covers the current session-based baseline and the planned Spring Security adoption. It does not authorize an authentication migration by itself.
+The approved target for Incheky is JWT-based bearer authentication for protected REST API requests, implemented with Spring Security. The target API authentication model is stateless for access-token-protected resources.
 
-## Current verified baseline to re-check
+This is an architectural decision, not a statement that the migration has already been implemented. The current deployed/source baseline must be inspected before every task; it has historically used servlet HttpSession, JSESSIONID and the usuarioLogueado session attribute. Do not claim that JWT or Spring Security is active until code, tests and the generated OpenAPI contract prove it.
 
-The application has historically used servlet `HttpSession` and the `usuarioLogueado` session attribute. Login, NFC login, registration, current-user and logout behavior are part of the existing API contract. Angular sends credentialed requests and relies on the `JSESSIONID` cookie.
+The system has three coordinated repositories:
+- Backend: ZadkielIPN/Incheky.
+- Web: ZadkielIPN/InchekyAngular.
+- Android: ZadkielIPN/InchekyAndroid.
 
-Before every security change, inspect the current branch's:
-- `pom.xml` and resolved Spring Boot/Spring Security versions.
-- Authentication controller and session creation/invalidation logic.
-- User, role and permission model, password handling and existing authorization checks.
-- MVC configuration, CORS settings, filters/interceptors and exception handling.
-- Controllers and endpoints consumed by Angular and Android.
-- Existing security and integration tests.
+The backend is authoritative for authentication, authorization, identity, roles, permissions and API contracts.
 
-Do not assume Spring Security is already configured. Do not assume JWT, OAuth2, stateless sessions or any particular security architecture has been selected.
+## Mandatory reconnaissance
 
-## Migration guardrails
+Before changing security code, inspect the actual target branch and:
+- pom.xml, Maven Wrapper, Java version, resolved Spring Boot version and dependency tree.
+- Existing authentication controllers/services, password verification and user status checks.
+- Login, NFC login, registration, current-user and logout behavior.
+- User, role, permission, active/inactive and branch/sucursal domain model.
+- Existing HttpSession use, filters, interceptors, MVC configuration, CORS, CSRF and exception handlers.
+- Configuration and secret injection in every environment; never print secret values.
+- Tests and generated OpenAPI configuration.
+- Angular and Android authentication consumers and their release/deployment constraints.
 
-- Treat Spring Security adoption as a deliberate, staged migration with an explicit scope and approved compatibility plan.
-- Do not silently replace `HttpSession`, rename login/logout endpoints, change response DTOs, alter status codes or change cookie semantics.
-- Do not add JWT, bearer-token refresh, OAuth2 or stateless configuration unless the requested design explicitly selects it and all affected clients are addressed.
-- Preserve working login methods, including NFC login, unless their migration is specifically in scope.
-- Do not make protected endpoints public to simplify migration or tests.
-- Do not disable CSRF globally as a workaround. Choose and document a CSRF strategy appropriate to the actual browser/session architecture.
-- Do not broaden CORS origins or enable credentialed cross-origin access indiscriminately.
-- Never log passwords, session IDs, cookies, authorization headers, tokens or other secrets.
+At the revision inspected for this Skill update, pom.xml declares Spring Boot 4.1.1 and Java 25 and does not directly declare a Spring Security starter. Verify this again; do not hardcode these versions or add dependencies before checking compatibility.
 
-## Spring Security design review
+## Plan mode is mandatory before implementation
 
-When Spring Security is introduced, evaluate and document each of the following based on the actual requirements and installed framework version:
+For the initial JWT migration, work in Plan mode first and do not edit application code. Produce a decision record that:
+1. Compares a first-party token-issuing service in the existing monolith with Spring Authorization Server, considering the exact installed Spring Boot/Spring Security versions and project requirements.
+2. Verifies supported dependencies and compatibility from authoritative documentation when available.
+3. Recommends one approach and explains operational complexity, security responsibilities and why it fits a single Spring Boot monolith with Angular and Android clients.
+4. Defines token issuance, validation, refresh, rotation, revocation, logout, key management, claims, roles, disabled-user handling and error responses.
+5. Maps every affected backend/client file and proposes separately verifiable phases.
+6. Defines rollout/rollback that accounts for already-installed Android versions and avoids unexpectedly locking out existing users.
+7. Lists tests, acceptance criteria, open questions and decisions requiring product approval.
 
-1. **Filter chain:** explicit `SecurityFilterChain` configuration, request matchers, ordering and a deny-by-default approach where practical.
-2. **Authentication integration:** how existing users and password verification become an `Authentication`; use a suitable `UserDetailsService` or custom provider only when it fits the current domain model.
-3. **Password storage:** use a supported adaptive `PasswordEncoder`; plan any legacy password migration safely. Never store plaintext passwords or invent a silent credential conversion.
-4. **Session policy:** session creation, fixation protection, concurrent sessions if required, expiration, invalidation and logout cleanup. Preserve the session contract unless an approved API migration says otherwise.
-5. **CSRF:** determine how the Angular browser client obtains and submits the CSRF token for state-changing requests. Exemptions must be narrowly justified; do not assume that CORS replaces CSRF protection.
-6. **CORS and cookies:** allow only configured trusted origins; verify credential support, preflight behavior and cookie attributes (`Secure`, `HttpOnly`, `SameSite`, path and domain) in the deployed topology.
-7. **Authorization:** define the mapping from Incheky roles/permissions to granted authorities. Enforce authorization server-side at request and, where appropriate, method/service boundaries. Do not trust client-supplied role values.
-8. **HTTP behavior:** deliberately preserve or version login, logout, unauthenticated (401), forbidden (403), validation and session-expiration responses. Avoid redirecting API clients to HTML login pages unless explicitly required.
-9. **Error handling and observability:** return safe, consistent API errors; do not leak implementation details or secrets in logs and responses.
-10. **Documentation:** keep OpenAPI security schemes and endpoint descriptions aligned with the real mechanism; never document JWT or cookie auth speculatively.
+Do not introduce microservices merely to implement JWT. Do not adopt an OAuth2 authorization server solely because the word JWT appears; justify it against the actual requirements.
 
-## Cross-client contract
+## Target security architecture
 
-The backend is authoritative for authentication and authorization. For every security-related API change:
-- Inspect the Angular repository `ZadkielIPN/InchekyAngular`, especially its API interceptor, `AuthService`, guards, environment configuration and tests, when repository access is available.
-- Check the Android client when it consumes affected endpoints or session behavior.
-- Record client impact for `withCredentials`, cookie handling, CSRF headers, login/logout, current-user lookup, 401/403 handling and session expiration.
-- Coordinate backend and client changes explicitly. If a client repository is unavailable, state that it was not verified; do not claim cross-repository compatibility.
-- Frontend guards and hidden controls are UX only. Every protected backend operation must independently authorize the authenticated principal.
+- Use Spring Security with OAuth2 Resource Server JWT support for validating bearer access tokens on protected API routes.
+- Use an explicit SecurityFilterChain, deliberate request matchers and deny-by-default authorization for unlisted routes where practical.
+- Configure stateless access-token authentication for the protected REST API. Do not rely on HttpSession or JSESSIONID to authenticate bearer-protected requests after the migration is complete.
+- Keep authentication/token issuance separate from domain business services. Controllers and services must consume the authenticated principal through Spring Security abstractions, not read usuarioLogueado from HttpSession.
+- Preserve backend-enforced role and permission checks. Map actual Incheky roles to GrantedAuthority consistently; never trust role values supplied by Angular or Android.
+- Keep login, NFC login, registration, current-user and logout behavior unless the approved contract explicitly changes it.
+- Reject login for inactive users. Plan how user deactivation, password reset and role/permission changes affect refresh tokens and already-issued access tokens. Short access-token lifetime alone does not provide immediate revocation.
+- Scope branch/sucursal access on the server. Do not trust a branch identifier supplied by a client without checking the authenticated principal's allowed scope.
 
-## Testing requirements
+## Token lifecycle and secure storage requirements
 
-Add or update tests for the actual security design, including as applicable:
-- Anonymous access to public and protected endpoints.
-- Authenticated access with valid and invalid credentials.
-- Role/authority allowed and denied cases (401 versus 403).
-- Login, logout, session invalidation and expiration.
-- CSRF enforcement for state-changing requests.
-- CORS preflight and credential behavior.
-- Existing NFC and standard login compatibility.
-- Regression tests for API response bodies and status codes.
-- Integration tests that exercise the configured filter chain, not only mocked service methods.
+The Plan must evaluate and document the following target properties before implementation:
+- Short-lived signed JWT access tokens. Evaluate a small lifetime (for example 5–10 minutes) against actual UX and operational requirements; do not treat an example as a final decision.
+- Cryptographically secure, opaque refresh tokens with server-side lifecycle management. Store only a non-reversible verifier/hash, rotate on every successful refresh, detect reuse of an invalidated token family and support revocation.
+- Define absolute and inactivity expiration, logout semantics, refresh concurrency and replay behavior.
+- Minimize claims and personally identifiable information. Evaluate issuer, audience, subject, issued-at, not-before, expiry and token identifier; include roles only with an explicit stale-authorization/revocation strategy.
+- Validate signature, allowed algorithm, issuer, audience and time claims. Do not accept an algorithm selected by an untrusted token header.
+- Prefer a well-supported asymmetric signing/key-rotation design where compatible. Keep private signing keys outside source control; load them from approved secret management/configuration. Define key IDs, rotation and overlap for validation.
+- Never log passwords, access/refresh tokens, Authorization headers, cookies, private keys or secret configuration.
+- Never store access or refresh tokens in Angular localStorage/sessionStorage.
+- For Angular, evaluate access-token-in-memory plus a protected refresh mechanism. Compare a same-site custom-domain/BFF approach with a Secure, HttpOnly refresh cookie. Inspect the actual Azure Static Web Apps and App Service origins: cross-site cookie behavior, SameSite, browser third-party-cookie restrictions, CORS credentials and CSRF must be addressed explicitly. Do not assume withCredentials alone solves this.
+- For Android, keep access tokens in memory where practical and store refresh credentials only through a Keystore-backed protected storage design. Do not store bearer credentials in plaintext SharedPreferences or log them.
 
-Never weaken production security configuration just to make tests pass. Use isolated test configuration and clearly document any test-only overrides.
+## Spring Security configuration review
+
+Evaluate and test:
+1. Bearer-token extraction and JWT decoder/validator configuration.
+2. Stateless session policy for protected API routes; prevent accidental session creation for API authentication.
+3. Public endpoints limited to those required for login, registration, refresh and explicitly public resources.
+4. CORS with exact configured origins and methods/headers. Do not use wildcard origins with credentials.
+5. CSRF based on the actual browser refresh-token transport. Bearer-only Authorization headers and cookie-authenticated refresh endpoints have different CSRF properties; do not disable CSRF globally without a documented threat analysis.
+6. PasswordEncoder compatibility and safe legacy password migration, if required.
+7. Consistent JSON 401 (unauthenticated) and 403 (authenticated but forbidden) responses without redirecting API clients to HTML.
+8. Rate limiting/abuse controls for login and refresh endpoints appropriate to deployment.
+9. Secret/key loading, rotation and safe operational observability.
+10. OpenAPI bearer scheme and endpoint security requirements, generated from actual implementation.
+
+## API and client compatibility
+
+- Treat the backend implementation and generated OpenAPI artifact as the source of truth. Do not invent endpoint names, request/response fields or status codes.
+- Preserve existing public route paths when practical, but document any login, refresh, logout or current-user contract change.
+- Keep standard and NFC login working.
+- Coordinate changes with Angular and Android before removing the JSESSIONID flow.
+- Account for older installed Android clients. Define a supported-client rollout window or another explicit compatibility strategy; do not silently break clients that still send cookies.
+- Do not leave session and JWT authentication enabled indefinitely as an undocumented dual-authentication mode.
+- OpenAPI must describe Bearer authentication only when the backend actually enforces it. Describe refresh-cookie behavior and CSRF requirements accurately if applicable.
+- Frontend guards, hidden controls and local role data are UX only. Authorization must be enforced by the backend for every protected operation.
+
+## Required tests
+
+Add integration/security tests that exercise the real filter chain:
+- Public endpoint access and anonymous rejection of protected routes.
+- Valid, malformed, tampered, expired, not-yet-valid, wrong-issuer and wrong-audience JWTs.
+- Allowed and denied roles/authorities and cross-branch/sucursal access.
+- Standard login, NFC login, registration, current-user and logout.
+- Inactive-user login rejection and refresh revocation after account deactivation.
+- Refresh rotation, concurrent refresh, replay/reuse detection, expiration and revocation.
+- 401 versus 403 behavior and stable JSON error contracts.
+- CORS preflight, browser refresh cookie attributes and CSRF behavior where cookies are used.
+- Signing-key rotation and old-key validation during the planned overlap period.
+- Regression tests proving no protected API relies on the old HttpSession attribute after cutover.
+
+Never weaken production security to make tests pass. Use isolated test keys and test data.
 
 ## Implementation workflow
 
-1. Establish the current authentication and authorization behavior from code and tests.
-2. Write down the proposed target behavior and API/client compatibility impact.
-3. Identify dependencies, configuration, controllers, services and tests that will change.
-4. Implement the smallest coherent stage; avoid mixing unrelated endpoint or domain refactors.
-5. Verify with focused tests and the project's Maven build.
-6. Review the diff for exposed secrets, permissive matchers, accidental public endpoints, disabled CSRF, broad CORS and changed API semantics.
-7. Report what is implemented, what remains planned and what each client must change.
+1. Complete and review the Plan/decision record before editing.
+2. Implement backend phases independently; do not mix unrelated domain refactors.
+3. Generate and lint OpenAPI from the implementation.
+4. Update Angular and Android only against the verified backend contract, in their own repositories.
+5. Run focused Maven tests and the full relevant verification/build.
+6. Review the diff for accidental public endpoints, permissive CORS, insecure token storage, leaked secrets, incorrect stateless configuration and undocumented legacy authentication.
+7. Report what is implemented, what remains, client rollout status, tests and any unverified production assumptions.
 
-## Non-goals unless explicitly requested
+## Non-goals
 
-This Skill alone does not authorize:
-- Implementing Spring Security immediately.
-- Migrating session authentication to JWT or another token scheme.
-- Replacing the user/role data model.
-- Changing production CORS, cookie, TLS, proxy or deployment settings.
-- Rotating credentials, modifying user passwords or changing production data.
+This Skill does not authorize deploying the migration, changing production secrets, modifying production users/data, removing a live authentication path before client rollout, or implementing microservices. Do not claim an implementation is complete merely because this Skill or an ADR says JWT is the target.
