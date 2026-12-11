@@ -43,7 +43,7 @@ public class PDFServiceImpl implements PDFService {
             Font headerTableFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, Color.WHITE);
             Font promoFont = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 8, new Color(21, 128, 61));
 
-            Paragraph titulo = new Paragraph("INCHEKI STORE", primaryFont);
+            Paragraph titulo = new Paragraph("INCHEKY STORE", primaryFont);
             titulo.setAlignment(Element.ALIGN_CENTER);
             document.add(titulo);
 

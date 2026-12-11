@@ -35,12 +35,12 @@ public class EmailServiceImpl implements EmailService {
 
             helper.setFrom("incheky@gmail.com");
             helper.setTo(correoDestino);
-            helper.setSubject("Ticket de Compra #" + venta.getId() + " - Incheki Store");
+            helper.setSubject("Ticket de Compra #" + venta.getId() + " - Incheky Store");
 
-            String cuerpoHtml = "<h3>¡Gracias por tu compra en Incheki Store!</h3>" +
+            String cuerpoHtml = "<h3>¡Gracias por tu compra en Incheky Store!</h3>" +
                     "<p>Hola <b>" + (venta.getClienteNombre() != null ? venta.getClienteNombre() : "Cliente") + "</b>,</p>" +
                     "<p>Adjunto encontrarás el ticket digital de tu compra con ID <b>#" + venta.getId() + "</b>.</p>" +
-                    "<br><p><i>Atentamente,<br>Equipo de Incheki</i></p>";
+                    "<br><p><i>Atentamente,<br>Equipo de Incheky</i></p>";
 
             helper.setText(cuerpoHtml, true);
 
