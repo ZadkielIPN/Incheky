@@ -49,4 +49,8 @@ public abstract class Usuario {
 
     @Column(name = "uid_nfc", unique = true)
     private String uidNfc;
+
+    @ManyToOne
+    @JoinColumn(name = "sucursal_id")
+    private Sucursal sucursal;
 }

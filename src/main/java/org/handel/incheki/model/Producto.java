@@ -82,4 +82,8 @@ public class Producto {
     )
     @Builder.Default
     private Set<Promocion> promociones = new HashSet<>();
+
+    @ManyToOne
+    @JoinColumn(name = "sucursal_id")
+    private Sucursal sucursal;
 }

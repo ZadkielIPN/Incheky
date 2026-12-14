@@ -18,6 +18,7 @@ public interface AbastecimientoMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "proveedor", source = "proveedorId", qualifiedByName = "toProveedor")
     @Mapping(target = "total", ignore = true)
+    @Mapping(target = "sucursal", ignore = true)
     Abastecimiento toEntityInternal(AbastecimientoRequest request);
 
     default Abastecimiento toEntity(AbastecimientoRequest request) {
@@ -32,6 +33,7 @@ public interface AbastecimientoMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "proveedor", source = "proveedorId", qualifiedByName = "toProveedor")
     @Mapping(target = "total", ignore = true)
+    @Mapping(target = "sucursal", ignore = true)
     void updateInternal(AbastecimientoRequest request, @MappingTarget Abastecimiento abastecimiento);
 
     default void update(AbastecimientoRequest request, @MappingTarget Abastecimiento abastecimiento) {

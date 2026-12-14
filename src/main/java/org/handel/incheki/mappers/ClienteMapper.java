@@ -18,6 +18,8 @@ public interface ClienteMapper {
     @Mapping(target = "rol", ignore = true)
     @BeanMapping(builder = @Builder(disableBuilder = true))
     @Mapping(target = "activo", ignore = true)
+    @Mapping(target = "uidNfc", ignore = true)
+    @Mapping(target = "sucursal", ignore = true)
     Cliente toEntity(ClienteCreateRequest request);
 
     ClienteResponse toResponse(Cliente entity);
@@ -27,5 +29,7 @@ public interface ClienteMapper {
     @Mapping(target = "rol", ignore = true)
     @Mapping(target = "contrasena", ignore = true)
     @Mapping(target = "activo", ignore = true)
+    @Mapping(target = "uidNfc", ignore = true)
+    @Mapping(target = "sucursal", ignore = true)
     void update(ClienteUpdateRequest request, @MappingTarget Cliente cliente);
 }

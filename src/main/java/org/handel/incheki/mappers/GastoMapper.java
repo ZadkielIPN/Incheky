@@ -14,6 +14,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 public interface GastoMapper {
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "sucursal", ignore = true)
     @Mapping(target = "categoria", source = "categoria", qualifiedByName = "trim")
     @Mapping(target = "descripcion", source = "descripcion", qualifiedByName = "trim")
     Gasto toEntity(GastoRequest request);
@@ -22,6 +23,7 @@ public interface GastoMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "sucursal", ignore = true)
     @Mapping(target = "categoria", source = "categoria", qualifiedByName = "trim")
     @Mapping(target = "descripcion", source = "descripcion", qualifiedByName = "trim")
     void update(GastoRequest request, @MappingTarget Gasto gasto);
