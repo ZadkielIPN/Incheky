@@ -17,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.handel.incheki.enums.NivelLealtad.BRONCE;
 import java.util.Locale;
@@ -28,6 +29,7 @@ public class ClienteServiceImpl implements ClienteService {
     private final ClienteMapper clienteMapper;
     private final UsuarioRepository usuarioRepository;
     private final UsuarioEstadoService usuarioEstadoService;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
@@ -36,6 +38,7 @@ public class ClienteServiceImpl implements ClienteService {
         validarEmailDisponible(emailNormalizado, null);
         Cliente cliente = clienteMapper.toEntity(request);
         cliente.setEmail(emailNormalizado);
+        cliente.setContrasena(passwordEncoder.encode(request.getContrasena()));
 
         request.setPuntos(0);
         request.setNivelLealtad(BRONCE);
@@ -96,7 +99,7 @@ public class ClienteServiceImpl implements ClienteService {
         clienteMapper.update(request, cliente);
         cliente.setEmail(emailNormalizado);
         if (request.getContrasena() != null && !request.getContrasena().isBlank()) {
-            cliente.setContrasena(request.getContrasena());
+            cliente.setContrasena(passwordEncoder.encode(request.getContrasena()));
         }
 
         clienteRepository.save(cliente);

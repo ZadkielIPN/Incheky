@@ -3,7 +3,6 @@ package org.handel.incheki.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.handel.incheki.dtos.request.VentaRequest;
@@ -21,6 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/ventas")
@@ -51,11 +51,8 @@ public class VentaController {
     @GetMapping("/mis-compras")
     public ResponseEntity<Page<VentaResponse>> getMyPurchases(
             Pageable pageable,
-            HttpSession session) {
-        Object value = session.getAttribute("usuarioLogueado");
-        if (!(value instanceof UsuarioSession usuario)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+            Authentication authentication) {
+        UsuarioSession usuario = requirePrincipal(authentication);
         if (usuario.getRol() != Rol.CLIENTE) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -66,10 +63,9 @@ public class VentaController {
     @PostMapping
     public ResponseEntity<VentaResponse> createVenta(
             @Valid @RequestBody VentaRequest request,
-            HttpSession session) {
-        Object value = session.getAttribute("usuarioLogueado");
-        if (!(value instanceof UsuarioSession usuario)
-                || (usuario.getRol() != Rol.CAJERO && usuario.getRol() != Rol.ADMINISTRADOR)) {
+            Authentication authentication) {
+        UsuarioSession usuario = requirePrincipal(authentication);
+        if (usuario.getRol() != Rol.CAJERO && usuario.getRol() != Rol.ADMINISTRADOR) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
         VentaResponse response = ventaService.create(request, usuario);
@@ -94,11 +90,9 @@ public class VentaController {
 
     @Operation(summary = "Descargar el ticket PDF de una venta", security = @SecurityRequirement(name = "SessionCookie"))
     @GetMapping("/{id}/ticket")
-    public ResponseEntity<byte[]> descargarTicketPdf(@PathVariable Long id, HttpSession session) {
-        Object value = session.getAttribute("usuarioLogueado");
-        if (!(value instanceof UsuarioSession usuario)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+    public ResponseEntity<byte[]> descargarTicketPdf(@PathVariable Long id,
+                                                      Authentication authentication) {
+        UsuarioSession usuario = requirePrincipal(authentication);
 
         VentaResponse venta = ventaService.findById(id);
 
@@ -115,5 +109,13 @@ public class VentaController {
         return ResponseEntity.ok()
                 .headers(headers)
                 .body(pdfBytes);
+    }
+
+    private UsuarioSession requirePrincipal(Authentication authentication) {
+        if (authentication != null
+                && authentication.getPrincipal() instanceof UsuarioSession usuario) {
+            return usuario;
+        }
+        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Debes iniciar sesión");
     }
 }

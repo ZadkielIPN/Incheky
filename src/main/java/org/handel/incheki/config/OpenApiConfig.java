@@ -31,6 +31,20 @@ public class OpenApiConfig {
                                 .name("JSESSIONID")
                                 .description("Cookie de sesión HTTP utilizada para autenticar al usuario.")
                 )
+                .addSecuritySchemes("BearerJWT",
+                        new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT")
+                                .description("Access token JWT de corta duración.")
+                )
+                .addSecuritySchemes("RefreshCookie",
+                        new SecurityScheme()
+                                .type(SecurityScheme.Type.APIKEY)
+                                .in(SecurityScheme.In.COOKIE)
+                                .name("incheky_refresh")
+                                .description("Refresh token opaco protegido por cookie HttpOnly.")
+                )
         );
     }
 
@@ -44,9 +58,18 @@ public class OpenApiConfig {
     public OpenApiCustomizer sessionSecurityDocumentation() {
         return openApi -> {
             openApi.getPaths().forEach((path, pathItem) ->
-                    pathItem.readOperations().forEach(operation ->
-                            operation.setSecurity(List.of(new SecurityRequirement()))
-                    )
+                    pathItem.readOperationsMap().forEach((method, operation) -> {
+                        if (isPublicAuthPath(path)) {
+                            operation.setSecurity(List.of(new SecurityRequirement()));
+                        } else if (path.startsWith("/api/")) {
+                            operation.setSecurity(List.of(
+                                    new SecurityRequirement().addList("BearerJWT"),
+                                    new SecurityRequirement().addList("SessionCookie")
+                            ));
+                        } else {
+                            operation.setSecurity(List.of(new SecurityRequirement()));
+                        }
+                    })
             );
 
             requireSession(openApi, "/api/auth/logout", io.swagger.v3.oas.models.PathItem.HttpMethod.POST);
@@ -56,7 +79,16 @@ public class OpenApiConfig {
             requireSession(openApi, "/api/ventas/mis-compras", io.swagger.v3.oas.models.PathItem.HttpMethod.GET);
             requireSession(openApi, "/api/ventas", io.swagger.v3.oas.models.PathItem.HttpMethod.POST);
             requireSession(openApi, "/api/ventas/{id}/ticket", io.swagger.v3.oas.models.PathItem.HttpMethod.GET);
+            requireBearer(openApi, "/api/auth/refresh", io.swagger.v3.oas.models.PathItem.HttpMethod.POST);
         };
+    }
+
+    private boolean isPublicAuthPath(String path) {
+        return "/api/auth/login".equals(path)
+                || "/api/auth/login/nfc".equals(path)
+                || "/api/auth/register".equals(path)
+                || "/api/auth/csrf".equals(path)
+                || "/api/auth/refresh".equals(path);
     }
 
     private void requireSession(
@@ -66,7 +98,24 @@ public class OpenApiConfig {
         if (openApi.getPaths() != null && openApi.getPaths().get(path) != null) {
             var operation = openApi.getPaths().get(path).readOperationsMap().get(method);
             if (operation != null) {
-                operation.setSecurity(List.of(new SecurityRequirement().addList("SessionCookie")));
+                operation.setSecurity(List.of(
+                        new SecurityRequirement().addList("BearerJWT"),
+                        new SecurityRequirement().addList("SessionCookie")
+                ));
+            }
+        }
+    }
+
+    private void requireBearer(
+            OpenAPI openApi,
+            String path,
+            io.swagger.v3.oas.models.PathItem.HttpMethod method) {
+        if (openApi.getPaths() != null && openApi.getPaths().get(path) != null) {
+            var operation = openApi.getPaths().get(path).readOperationsMap().get(method);
+            if (operation != null) {
+                operation.setSecurity(List.of(
+                        new SecurityRequirement().addList("RefreshCookie")
+                ));
             }
         }
     }

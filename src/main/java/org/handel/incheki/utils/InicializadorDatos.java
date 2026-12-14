@@ -9,6 +9,7 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 
@@ -21,6 +22,7 @@ public class InicializadorDatos implements CommandLineRunner {
     private final CajeroRepository cajeroRepository;
     private final ClienteRepository clienteRepository;
     private final ProveedorRepository proveedorRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
@@ -40,7 +42,7 @@ public class InicializadorDatos implements CommandLineRunner {
                         .nombre("Zadkiel")
                         .apellido("Barrón Domínguez")
                         .email("zadkiel@incheky.com")
-                        .contrasena("ZadkielIncheky#123")
+                        .contrasena(passwordEncoder.encode("ZadkielIncheky#123"))
                         .rol(Rol.ADMINISTRADOR)
                         .numeroAdministrador(1L)
                         .build(),
@@ -48,7 +50,7 @@ public class InicializadorDatos implements CommandLineRunner {
                         .nombre("Leonardo")
                         .apellido("Gonzalez Rendón")
                         .email("leonardo@incheky.com")
-                        .contrasena("LeonardoIncheky#123")
+                        .contrasena(passwordEncoder.encode("LeonardoIncheky#123"))
                         .rol(Rol.ADMINISTRADOR)
                         .numeroAdministrador(2L)
                         .build(),
@@ -56,7 +58,7 @@ public class InicializadorDatos implements CommandLineRunner {
                         .nombre("Yuliana")
                         .apellido("Jiménez Linares")
                         .email("yuliana@incheky.com")
-                        .contrasena("YulianaIncheky#123")
+                        .contrasena(passwordEncoder.encode("YulianaIncheky#123"))
                         .rol(Rol.ADMINISTRADOR)
                         .numeroAdministrador(3L)
                         .build(),
@@ -64,7 +66,7 @@ public class InicializadorDatos implements CommandLineRunner {
                         .nombre("Joshua")
                         .apellido("Jiménez Campuzano")
                         .email("joshua@incheky.com")
-                        .contrasena("JoshuaIncheky#123")
+                        .contrasena(passwordEncoder.encode("JoshuaIncheky#123"))
                         .rol(Rol.ADMINISTRADOR)
                         .numeroAdministrador(4L)
                         .build()
@@ -80,7 +82,7 @@ public class InicializadorDatos implements CommandLineRunner {
                 Cajero.builder()
                         .nombre("Mariana").apellido("Lopez Garcia")
                         .email("mariana.cajera@incheky.com")
-                        .contrasena("CajeroIncheky#123")
+                        .contrasena(passwordEncoder.encode("CajeroIncheky#123"))
                         .rol(Rol.CAJERO)
                         .numeroEmpleado(1L)
                         .turno(Turno.MATUTINO)
@@ -89,7 +91,7 @@ public class InicializadorDatos implements CommandLineRunner {
                 Cajero.builder()
                         .nombre("Carlos").apellido("Hernandez Ruiz")
                         .email("carlos.cajero@incheky.com")
-                        .contrasena("CajeroIncheky#123")
+                        .contrasena(passwordEncoder.encode("CajeroIncheky#123"))
                         .rol(Rol.CAJERO)
                         .numeroEmpleado(2L)
                         .turno(Turno.VESPERTINO)
@@ -98,7 +100,7 @@ public class InicializadorDatos implements CommandLineRunner {
                 Cajero.builder()
                         .nombre("Fernanda").apellido("Martinez Soto")
                         .email("fernanda.cajera@incheky.com")
-                        .contrasena("CajeroIncheky#123")
+                        .contrasena(passwordEncoder.encode("CajeroIncheky#123"))
                         .rol(Rol.CAJERO)
                         .numeroEmpleado(3L)
                         .turno(Turno.NOCTURNO)
@@ -129,7 +131,7 @@ public class InicializadorDatos implements CommandLineRunner {
                 .nombre(nombre)
                 .apellido(apellido)
                 .email(email)
-                .contrasena("ClienteIncheky#123")
+                .contrasena(passwordEncoder.encode("ClienteIncheky#123"))
                 .rol(Rol.CLIENTE)
                 .puntos(puntos)
                 .nivelLealtad(nivel)

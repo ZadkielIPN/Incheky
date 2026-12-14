@@ -17,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Locale;
 
@@ -27,6 +28,7 @@ public class AdministradorServiceImpl implements AdministradorService {
     private final UsuarioRepository usuarioRepository;
     private final AdministradorMapper administradorMapper;
     private final UsuarioEstadoService usuarioEstadoService;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
@@ -36,6 +38,7 @@ public class AdministradorServiceImpl implements AdministradorService {
 
         Administrador administrador = administradorMapper.toEntity(request);
         administrador.setEmail(emailNormalizado);
+        administrador.setContrasena(passwordEncoder.encode(request.getContrasena()));
 
         administrador.setRol(Rol.ADMINISTRADOR);
         administrador.setNumeroAdministrador(siguienteNumero());
@@ -73,7 +76,7 @@ public class AdministradorServiceImpl implements AdministradorService {
         administradorMapper.update(request, administrador);
         administrador.setEmail(emailNormalizado);
         if (request.getContrasena() != null && !request.getContrasena().isBlank()) {
-            administrador.setContrasena(request.getContrasena());
+            administrador.setContrasena(passwordEncoder.encode(request.getContrasena()));
         }
 
         administradorRepository.save(administrador);

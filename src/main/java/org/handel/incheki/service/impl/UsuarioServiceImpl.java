@@ -15,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Locale;
 
@@ -24,6 +25,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioMapper usuarioMapper;
     private final UsuarioEstadoService usuarioEstadoService;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional(readOnly = true)
@@ -40,8 +42,16 @@ public class UsuarioServiceImpl implements UsuarioService {
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailNormalizado)
                 .orElseThrow(() -> new ResourcesNotFoundException("Email o contraseña incorrectos"));
 
-        if (!usuario.getContrasena().equals(contrasena) || !usuario.isActivo()) {
+        if (!passwordEncoder.matches(contrasena, usuario.getContrasena())
+                && !usuario.getContrasena().equals(contrasena)) {
             throw new ResourcesNotFoundException("Email o contraseña incorrectos");
+        }
+        if (!usuario.isActivo()) {
+            throw new ResourcesNotFoundException("Email o contraseña incorrectos");
+        }
+        if (!usuario.getContrasena().startsWith("$2")) {
+            usuario.setContrasena(passwordEncoder.encode(contrasena));
+            usuarioRepository.save(usuario);
         }
 
         return usuarioMapper.toSession(usuario);
@@ -101,7 +111,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuario.setEmail(emailNormalizado);
 
         if (request.getContrasena() != null && !request.getContrasena().isBlank()) {
-            usuario.setContrasena(request.getContrasena());
+            usuario.setContrasena(passwordEncoder.encode(request.getContrasena()));
         }
 
         return usuarioMapper.toResponse(usuarioRepository.save(usuario));
