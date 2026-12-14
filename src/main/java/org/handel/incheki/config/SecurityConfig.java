@@ -56,7 +56,8 @@ public class SecurityConfig {
                     "/api/auth/login",
                     "/api/auth/login/nfc",
                     "/api/auth/register",
-                    "/api/auth/logout"
+                    "/api/auth/logout",
+                    "/api/webhooks/stripe"
                 ))
             .cors(Customizer.withDefaults())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
@@ -76,6 +77,7 @@ public class SecurityConfig {
                     "/api/auth/password-reset/confirm",
                     "/api/auth/refresh",
                     "/api/auth/csrf",
+                    "/api/webhooks/stripe",
                     "/v3/api-docs/**",
                     "/swagger-ui/**",
                     "/swagger-ui.html",
@@ -97,6 +99,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/ventas").hasAnyRole("ADMINISTRADOR", "CAJERO")
                 .requestMatchers("/api/ventas/**").hasAnyRole("ADMINISTRADOR", "CAJERO")
                 .requestMatchers("/api/carrito/**", "/api/pedidos/**").hasRole("CLIENTE")
+                .requestMatchers("/api/pagos/**").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.GET, "/api/productos/catalogo")
                     .hasAnyRole("CLIENTE", "ADMINISTRADOR", "CAJERO")
                 .requestMatchers(HttpMethod.GET,

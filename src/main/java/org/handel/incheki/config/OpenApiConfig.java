@@ -64,7 +64,7 @@ public class OpenApiConfig {
         return openApi -> {
             openApi.getPaths().forEach((path, pathItem) ->
                     pathItem.readOperationsMap().forEach((method, operation) -> {
-                        if (isPublicAuthPath(path)) {
+                        if (isPublicAuthPath(path) || "/api/webhooks/stripe".equals(path)) {
                             operation.setSecurity(List.of(new SecurityRequirement()));
                         } else if (path.startsWith("/api/")) {
                             operation.setSecurity(List.of(
