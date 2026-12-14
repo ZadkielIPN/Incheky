@@ -10,10 +10,10 @@ import org.handel.incheki.model.DetalleAbastecimiento;
 import org.handel.incheki.model.Producto;
 import org.handel.incheki.model.Proveedor;
 import org.handel.incheki.repository.AbastecimientoRepository;
-import org.handel.incheki.repository.ProductoRepository;
 import org.handel.incheki.repository.ProveedorRepository;
 import org.handel.incheki.service.AbastecimientoService;
 import org.handel.incheki.service.InventoryCostService;
+import org.handel.incheki.service.InventoryWriteService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -31,9 +31,9 @@ import java.util.Set;
 public class AbastecimientoServiceImpl implements AbastecimientoService {
     private final AbastecimientoRepository abastecimientoRepository;
     private final AbastecimientoMapper abastecimientoMapper;
-    private final ProductoRepository productoRepository;
     private final ProveedorRepository proveedorRepository;
     private final InventoryCostService inventoryCostService;
+    private final InventoryWriteService inventoryWriteService;
 
     @Override
     @Transactional
@@ -105,26 +105,15 @@ public class AbastecimientoServiceImpl implements AbastecimientoService {
     private void applyDetailsAndInventory(Abastecimiento abastecimiento) {
         BigDecimal total = BigDecimal.ZERO;
         for (DetalleAbastecimiento detalle : abastecimiento.getDetalles()) {
-            Producto producto = productoRepository.findByIdForUpdate(detalle.getProducto().getId())
-                    .orElseThrow(() -> new ResourcesNotFoundException(
-                            "Producto con id " + detalle.getProducto().getId() + " no encontrado"));
             BigDecimal subtotal = detalle.getCostoUnitario()
                     .multiply(BigDecimal.valueOf(detalle.getCantidad()))
                     .setScale(2, RoundingMode.HALF_UP);
-
-            int stockAnterior = producto.getStock();
-            BigDecimal costoAnterior = producto.getCostoPromedio();
-            if (stockAnterior > 0 && costoAnterior == null) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "No se puede valorar el inventario existente de " + producto.getNombre() + ". Revisa su historial de abastecimientos.");
-            }
-            BigDecimal costoNuevo = stockAnterior == 0
-                    ? detalle.getCostoUnitario()
-                    : costoAnterior.multiply(BigDecimal.valueOf(stockAnterior))
-                            .add(detalle.getCostoUnitario().multiply(BigDecimal.valueOf(detalle.getCantidad())))
-                            .divide(BigDecimal.valueOf(stockAnterior + detalle.getCantidad()), 6, RoundingMode.HALF_UP);
-            producto.setCostoPromedio(costoNuevo.setScale(6, RoundingMode.HALF_UP));
-            producto.setStock(stockAnterior + detalle.getCantidad());
+            Producto producto = inventoryWriteService.registrarEntrada(
+                    detalle.getProducto().getId(),
+                    detalle.getCantidad(),
+                    detalle.getCostoUnitario(),
+                    "ABASTECIMIENTO",
+                    abastecimiento.getId());
             detalle.setProducto(producto);
             detalle.setAbastecimiento(abastecimiento);
             detalle.setSubtotal(subtotal);
@@ -135,15 +124,12 @@ public class AbastecimientoServiceImpl implements AbastecimientoService {
 
     private void restoreInventory(Abastecimiento abastecimiento) {
         for (DetalleAbastecimiento detalle : abastecimiento.getDetalles()) {
-            Producto producto = productoRepository.findByIdForUpdate(detalle.getProducto().getId())
-                    .orElseThrow(() -> new ResourcesNotFoundException(
-                            "Producto con id " + detalle.getProducto().getId() + " no encontrado"));
-            int restoredStock = producto.getStock() - detalle.getCantidad();
-            if (restoredStock < 0) {
-                throw new IllegalArgumentException(
-                        "No se puede modificar o eliminar el abastecimiento porque el stock actual ya fue utilizado.");
-            }
-            producto.setStock(restoredStock);
+            inventoryWriteService.registrarAjuste(
+                    detalle.getProducto().getId(),
+                    -detalle.getCantidad(),
+                    "Reversion de abastecimiento",
+                    "ABASTECIMIENTO",
+                    abastecimiento.getId());
         }
     }
 

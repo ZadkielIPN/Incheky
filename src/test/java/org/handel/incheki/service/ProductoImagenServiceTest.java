@@ -22,10 +22,12 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -75,6 +77,22 @@ class ProductoImagenServiceTest {
     }
 
     @Test
+    void rechazaTipoDeArchivoQueNoEsImagenPermitida() {
+        ProductoRepository repository = mock(ProductoRepository.class);
+        ProductoMapper mapper = mock(ProductoMapper.class);
+        ProductoServiceImpl service = newService(repository, mapper);
+        ProductoRequest request = new ProductoRequest();
+        request.setStock(0);
+
+        MockMultipartFile archivo = new MockMultipartFile(
+                "file", "documento.txt", "text/plain", "texto".getBytes());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.create(request, archivo));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
     void conservaImagenExistenteCuandoNoSeSubeUnArchivo() throws IOException {
         Path directorioImagenes = Files.createDirectories(tempDir.resolve("productos"));
         Path imagenActual = Files.writeString(directorioImagenes.resolve("actual.jpg"), "actual");
@@ -95,6 +113,7 @@ class ProductoImagenServiceTest {
     private ProductoServiceImpl newService(ProductoRepository repository, ProductoMapper mapper) {
         ProductoServiceImpl service = new ProductoServiceImpl(repository, mapper);
         ReflectionTestUtils.setField(service, "uploadDir", tempDir.toString());
+        ReflectionTestUtils.setField(service, "maxFileSizeBytes", 5L * 1024L * 1024L);
         return service;
     }
 }

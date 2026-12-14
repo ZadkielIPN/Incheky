@@ -24,10 +24,9 @@ public class DetalleAbastecimientoServiceImpl implements DetalleAbastecimientoSe
     @Override
     @Transactional
     public DetalleAbastecimientoResponse create(DetalleAbastecimientoRequest request) {
-        DetalleAbastecimiento detalleAbastecimiento = detalleAbastecimientoMapper.toEntity(request);
-
-        detalleAbastecimientoRepository.save(detalleAbastecimiento);
-        return detalleAbastecimientoMapper.toResponse(detalleAbastecimiento);
+        throw new ResponseStatusException(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "Los detalles de abastecimiento se registran junto con el abastecimiento completo.");
     }
 
     @Override
@@ -48,12 +47,9 @@ public class DetalleAbastecimientoServiceImpl implements DetalleAbastecimientoSe
     @Override
     @Transactional
     public DetalleAbastecimientoResponse update(Long id, DetalleAbastecimientoRequest request) {
-        DetalleAbastecimiento detalleAbastecimiento = findDetalleAbastecimientoById(id);
-
-        detalleAbastecimientoMapper.update(request, detalleAbastecimiento);
-
-        detalleAbastecimientoRepository.save(detalleAbastecimiento);
-        return detalleAbastecimientoMapper.toResponse(detalleAbastecimiento);
+        throw new ResponseStatusException(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "Los detalles de abastecimiento se actualizan junto con el abastecimiento completo.");
     }
 
     @Override

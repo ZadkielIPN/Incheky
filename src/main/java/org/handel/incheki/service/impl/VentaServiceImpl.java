@@ -15,6 +15,7 @@ import org.handel.incheki.repository.ClienteRepository;
 import org.handel.incheki.repository.ProductoRepository;
 import org.handel.incheki.repository.VentaRepository;
 import org.handel.incheki.service.VentaService;
+import org.handel.incheki.service.InventoryWriteService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -40,6 +41,7 @@ public class VentaServiceImpl implements VentaService {
     private final CajeroRepository cajeroRepository;
     private final ClienteRepository clienteRepository;
     private final ProductoRepository productoRepository;
+    private final InventoryWriteService inventoryWriteService;
 
     @Override
     @Transactional
@@ -164,7 +166,7 @@ public class VentaServiceImpl implements VentaService {
         List<DetalleVenta> detallesProcesados = new ArrayList<>();
 
         for (DetalleVenta detalle : venta.getDetalles()) {
-            Producto producto = productoRepository.findByIdForUpdate(detalle.getProducto().getId())
+            Producto producto = productoRepository.findById(detalle.getProducto().getId())
                     .orElseThrow(() -> new ResourcesNotFoundException("Producto no encontrado."));
 
             if (!producto.isActivo()) {
@@ -187,11 +189,15 @@ public class VentaServiceImpl implements VentaService {
                     .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
             BigDecimal totalDetalle = subtotal.subtract(descuento).setScale(2, RoundingMode.HALF_UP);
 
-            producto.setStock(producto.getStock() - detalle.getCantidad());
+            Producto productoActualizado = inventoryWriteService.registrarSalida(
+                    producto.getId(),
+                    detalle.getCantidad(),
+                    "VENTA",
+                    venta.getId());
 
             DetalleVenta detalleCalculado = DetalleVenta.builder()
                     .venta(venta)
-                    .producto(producto)
+                    .producto(productoActualizado)
                     .cantidad(detalle.getCantidad())
                     .precioUnitario(producto.getPrecio())
                     .costoUnitario(producto.getCostoPromedio().setScale(6, RoundingMode.HALF_UP))

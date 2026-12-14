@@ -45,6 +45,9 @@ public class ProductoServiceImpl implements ProductoService {
     @Value("${app.upload.dir:uploads}")
     private String uploadDir;
 
+    @Value("${app.upload.max-file-size-bytes:5242880}")
+    private long maxFileSizeBytes;
+
     @Override
     @Transactional
     public ProductoResponse create(ProductoRequest request, MultipartFile file) {
@@ -193,11 +196,24 @@ public class ProductoServiceImpl implements ProductoService {
 
     private String saveImage(MultipartFile archivo) {
         String tipo = archivo.getContentType();
+        String nombreOriginal = archivo.getOriginalFilename();
 
-        if (tipo == null || !tipo.startsWith("image/")) {
+        if (archivo.getSize() > maxFileSizeBytes) {
             throw new IllegalArgumentException(
-                    "El archivo debe ser una imagen."
+                    "La imagen excede el tamaño máximo permitido.");
+        }
+
+        if (tipo == null
+                || !(tipo.equals("image/jpeg")
+                || tipo.equals("image/png")
+                || tipo.equals("image/webp")
+                || tipo.equals("image/gif"))) {
+            throw new IllegalArgumentException(
+                    "Solo se permiten imágenes JPG, PNG, WEBP o GIF."
             );
+        }
+        if (nombreOriginal == null || nombreOriginal.isBlank()) {
+            throw new IllegalArgumentException("El archivo debe tener un nombre.");
         }
 
         try {
