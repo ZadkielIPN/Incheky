@@ -24,10 +24,9 @@ public class DetalleVentaServiceImpl implements DetalleVentaService {
     @Override
     @Transactional
     public DetalleVentaResponse create(DetalleVentaRequest request) {
-        DetalleVenta detalleVenta = detalleVentaMapper.toEntity(request);
-
-        detalleVentaRepository.save(detalleVenta);
-        return detalleVentaMapper.toResponse(detalleVenta);
+        throw new ResponseStatusException(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "Los detalles de venta se registran junto con la venta completa.");
     }
 
     @Override
@@ -48,12 +47,9 @@ public class DetalleVentaServiceImpl implements DetalleVentaService {
     @Override
     @Transactional
     public DetalleVentaResponse update(Long id, DetalleVentaRequest request) {
-        DetalleVenta detalleVenta = findDetalleVentaById(id);
-
-        detalleVentaMapper.update(request, detalleVenta);
-
-        detalleVentaRepository.save(detalleVenta);
-        return detalleVentaMapper.toResponse(detalleVenta);
+        throw new ResponseStatusException(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "Los detalles de venta no se pueden modificar después del registro.");
     }
 
     @Override

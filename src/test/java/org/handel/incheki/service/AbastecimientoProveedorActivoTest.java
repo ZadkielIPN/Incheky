@@ -9,6 +9,7 @@ import org.handel.incheki.repository.AbastecimientoRepository;
 import org.handel.incheki.repository.ProductoRepository;
 import org.handel.incheki.repository.ProveedorRepository;
 import org.handel.incheki.service.impl.AbastecimientoServiceImpl;
+import org.handel.incheki.service.InventoryWriteService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -32,6 +33,7 @@ class AbastecimientoProveedorActivoTest {
         ProductoRepository productoRepository = mock(ProductoRepository.class);
         ProveedorRepository proveedorRepository = mock(ProveedorRepository.class);
         InventoryCostService inventoryCostService = mock(InventoryCostService.class);
+        InventoryWriteService inventoryWriteService = mock(InventoryWriteService.class);
         Proveedor proveedor = Proveedor.builder().activo(false).build();
         when(proveedorRepository.findById(5L)).thenReturn(Optional.of(proveedor));
         when(abastecimientoMapper.toEntity(org.mockito.ArgumentMatchers.any()))
@@ -39,9 +41,9 @@ class AbastecimientoProveedorActivoTest {
         AbastecimientoServiceImpl service = new AbastecimientoServiceImpl(
                 abastecimientoRepository,
                 abastecimientoMapper,
-                productoRepository,
                 proveedorRepository,
-                inventoryCostService);
+                inventoryCostService,
+                inventoryWriteService);
         AbastecimientoRequest request = new AbastecimientoRequest();
         request.setProveedorId(5L);
         request.setDetalles(List.of(
