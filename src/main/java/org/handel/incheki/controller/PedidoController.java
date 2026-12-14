@@ -4,8 +4,10 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.handel.incheki.dtos.UsuarioSession;
 import org.handel.incheki.dtos.response.PedidoResponse;
+import org.handel.incheki.dtos.response.CheckoutSessionResponse;
 import org.handel.incheki.enums.Rol;
 import org.handel.incheki.service.PedidoService;
+import org.handel.incheki.service.impl.StripeCheckoutService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -19,6 +21,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PedidoController {
     private final PedidoService pedidoService;
+    private final StripeCheckoutService stripeCheckoutService;
 
     @PostMapping("/confirmar")
     @SecurityRequirement(name = "SessionCookie")
@@ -28,6 +31,17 @@ public class PedidoController {
         UsuarioSession usuario = requireCliente(authentication);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(pedidoService.confirmar(usuario.getId(), confirmacionKey));
+    }
+
+    @PostMapping("/{id}/checkout-session")
+    @SecurityRequirement(name = "SessionCookie")
+    @io.swagger.v3.oas.annotations.Operation(
+            summary = "Crear o recuperar la sesión de pago alojada para un pedido")
+    public ResponseEntity<CheckoutSessionResponse> crearCheckout(
+            @PathVariable Long id,
+            Authentication authentication) {
+        UsuarioSession usuario = requireCliente(authentication);
+        return ResponseEntity.ok(stripeCheckoutService.crearCheckout(usuario.getId(), id));
     }
 
     @GetMapping
@@ -52,7 +66,7 @@ public class PedidoController {
             @PathVariable Long id,
             Authentication authentication) {
         UsuarioSession usuario = requireCliente(authentication);
-        return ResponseEntity.ok(pedidoService.cancelar(usuario.getId(), id));
+        return ResponseEntity.ok(stripeCheckoutService.cancelarPedido(usuario.getId(), id));
     }
 
     private UsuarioSession requireCliente(Authentication authentication) {

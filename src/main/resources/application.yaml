@@ -60,6 +60,11 @@ app:
   pedidos:
     reservation-minutes: ${PEDIDOS_RESERVATION_MINUTES:30}
     expiration-cleanout-ms: ${PEDIDOS_EXPIRATION_CLEANOUT_MS:60000}
+  stripe:
+    secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+    success-url: "${STRIPE_SUCCESS_URL:http://localhost:4200/pago/resultado?session_id={CHECKOUT_SESSION_ID}}"
+    cancel-url: "${STRIPE_CANCEL_URL:http://localhost:4200/carrito}"
   cors:
     allowed-origins: "${CORS_ALLOWED_ORIGINS:http://localhost:4200}"
   upload:
