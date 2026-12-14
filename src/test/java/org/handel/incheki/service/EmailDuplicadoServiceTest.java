@@ -46,7 +46,9 @@ class EmailDuplicadoServiceTest {
 
         ClienteServiceImpl service =
                 new ClienteServiceImpl(
-                        clienteRepository, clienteMapper, usuarioRepository, mock(UsuarioEstadoService.class));
+                        clienteRepository, clienteMapper, usuarioRepository,
+                        mock(UsuarioEstadoService.class),
+                        mock(org.springframework.security.crypto.password.PasswordEncoder.class));
 
         assertThrows(EmailDuplicadoException.class, () -> service.create(request));
     }
@@ -65,7 +67,9 @@ class EmailDuplicadoServiceTest {
 
         CajeroServiceImpl service =
                 new CajeroServiceImpl(
-                        cajeroRepository, cajeroMapper, usuarioRepository, mock(UsuarioEstadoService.class));
+                        cajeroRepository, cajeroMapper, usuarioRepository,
+                        mock(UsuarioEstadoService.class),
+                        mock(org.springframework.security.crypto.password.PasswordEncoder.class));
 
         assertThrows(EmailDuplicadoException.class, () -> service.create(request));
     }
@@ -85,7 +89,8 @@ class EmailDuplicadoServiceTest {
         AdministradorServiceImpl service =
                 new AdministradorServiceImpl(
                         administradorRepository, usuarioRepository, administradorMapper,
-                        mock(UsuarioEstadoService.class));
+                        mock(UsuarioEstadoService.class),
+                        mock(org.springframework.security.crypto.password.PasswordEncoder.class));
 
         assertThrows(EmailDuplicadoException.class, () -> service.create(request));
     }
@@ -102,7 +107,9 @@ class EmailDuplicadoServiceTest {
         org.handel.incheki.mappers.UsuarioMapper usuarioMapper =
                 mock(org.handel.incheki.mappers.UsuarioMapper.class);
         UsuarioServiceImpl service =
-                new UsuarioServiceImpl(usuarioRepository, usuarioMapper, mock(UsuarioEstadoService.class));
+                new UsuarioServiceImpl(usuarioRepository, usuarioMapper,
+                        mock(UsuarioEstadoService.class),
+                        mock(org.springframework.security.crypto.password.PasswordEncoder.class));
         org.handel.incheki.dtos.request.UsuarioProfileRequest request =
                 new org.handel.incheki.dtos.request.UsuarioProfileRequest();
         request.setNombre("Usuario");

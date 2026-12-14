@@ -7,3 +7,7 @@ spring:
   flyway:
     enabled: true
     clean-disabled: true
+
+security:
+  jwt:
+    secret: "${JWT_SECRET}"

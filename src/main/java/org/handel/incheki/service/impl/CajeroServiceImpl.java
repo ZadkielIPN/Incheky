@@ -17,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Locale;
 
@@ -27,6 +28,7 @@ public class CajeroServiceImpl implements CajeroService {
     private final CajeroMapper cajeroMapper;
     private final UsuarioRepository usuarioRepository;
     private final UsuarioEstadoService usuarioEstadoService;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
@@ -35,6 +37,7 @@ public class CajeroServiceImpl implements CajeroService {
         validarEmailDisponible(emailNormalizado, null);
         Cajero cajero = cajeroMapper.toEntity(request);
         cajero.setEmail(emailNormalizado);
+        cajero.setContrasena(passwordEncoder.encode(request.getContrasena()));
 
         cajero.setRol(Rol.CAJERO);
         cajero.setNumeroEmpleado(siguienteNumero());
@@ -94,7 +97,7 @@ public class CajeroServiceImpl implements CajeroService {
         cajeroMapper.update(request, cajero);
         cajero.setEmail(emailNormalizado);
         if (request.getContrasena() != null && !request.getContrasena().isBlank()) {
-            cajero.setContrasena(request.getContrasena());
+            cajero.setContrasena(passwordEncoder.encode(request.getContrasena()));
         }
 
         cajeroRepository.save(cajero);

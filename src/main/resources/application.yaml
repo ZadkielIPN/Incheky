@@ -62,6 +62,18 @@ app:
   upload:
     dir: ${UPLOAD_DIR:uploads}
 
+security:
+  jwt:
+    issuer: "${JWT_ISSUER:http://localhost:8080}"
+    audience: "${JWT_AUDIENCE:incheky-api}"
+    secret: "${JWT_SECRET:incheky-local-development-secret-change-before-deployment-2026}"
+    access-token-minutes: ${JWT_ACCESS_MINUTES:10}
+    refresh-token-days: ${JWT_REFRESH_DAYS:30}
+  refresh-cookie:
+    name: "${REFRESH_COOKIE_NAME:incheky_refresh}"
+    secure: ${REFRESH_COOKIE_SECURE:false}
+    same-site: "${REFRESH_COOKIE_SAME_SITE:lax}"
+
 server:
   port: ${PORT:8080}
   forward-headers-strategy: framework
