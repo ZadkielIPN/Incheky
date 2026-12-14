@@ -14,6 +14,7 @@ public interface ProductoMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "costoPromedio", ignore = true)
+    @Mapping(target = "sucursal", ignore = true)
     @Mapping(target = "promociones", source = "promocionIds", qualifiedByName = "toPromociones")
     Producto toEntity(ProductoRequest request);
 
@@ -24,6 +25,7 @@ public interface ProductoMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "stock", ignore = true)
     @Mapping(target = "costoPromedio", ignore = true)
+    @Mapping(target = "sucursal", ignore = true)
     @Mapping(target = "promociones", source = "promocionIds", qualifiedByName = "toPromociones")
     void update(ProductoRequest request, @MappingTarget Producto producto);
 }

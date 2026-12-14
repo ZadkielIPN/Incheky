@@ -77,4 +77,8 @@ public class Venta {
     @DecimalMin(value = "0.00")
     @Column(name = "cambio", precision = 10, scale = 2)
     private BigDecimal cambio;
+
+    @ManyToOne
+    @JoinColumn(name = "sucursal_id")
+    private Sucursal sucursal;
 }
