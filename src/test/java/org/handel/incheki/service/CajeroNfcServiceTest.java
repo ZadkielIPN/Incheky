@@ -31,7 +31,8 @@ class CajeroNfcServiceTest {
         cajeroMapper = mock(CajeroMapper.class);
         cajeroService = new CajeroServiceImpl(
                 cajeroRepository, cajeroMapper, mock(UsuarioRepository.class),
-                mock(UsuarioEstadoService.class), mock(org.springframework.security.crypto.password.PasswordEncoder.class));
+                mock(UsuarioEstadoService.class), mock(org.springframework.security.crypto.password.PasswordEncoder.class),
+                mock(RefreshTokenService.class));
     }
 
     @Test

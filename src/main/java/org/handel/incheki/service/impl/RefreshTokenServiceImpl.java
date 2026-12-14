@@ -75,6 +75,10 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
             refreshTokenRepository.revokeFamily(current.getFamilyId(), now);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario inactivo");
         }
+        if (usuario instanceof org.handel.incheki.model.Cliente cliente && !cliente.isEmailVerificado()) {
+            refreshTokenRepository.revokeFamily(current.getFamilyId(), now);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "El correo de la cuenta no está verificado");
+        }
 
         current.setRevoked(true);
         current.setRevokedAt(now);

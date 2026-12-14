@@ -25,6 +25,7 @@ public class ClienteCreateRequest {
 
     @NotBlank
     @Email
+    @Size(max = 255)
     private String email;
 
     @NotBlank

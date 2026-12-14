@@ -12,6 +12,7 @@ import org.handel.incheki.mappers.AdministradorMapper;
 import org.handel.incheki.repository.AdministradorRepository;
 import org.handel.incheki.repository.UsuarioRepository;
 import org.handel.incheki.service.AdministradorService;
+import org.handel.incheki.service.RefreshTokenService;
 import org.handel.incheki.service.UsuarioEstadoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,6 +30,7 @@ public class AdministradorServiceImpl implements AdministradorService {
     private final AdministradorMapper administradorMapper;
     private final UsuarioEstadoService usuarioEstadoService;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;
 
     @Override
     @Transactional
@@ -71,12 +73,19 @@ public class AdministradorServiceImpl implements AdministradorService {
     public AdministradorResponse update(Long id, AdministradorUpdateRequest request) {
         Administrador administrador = findAdministradorById(id);
         String emailNormalizado = normalizarEmail(request.getEmail());
+        boolean emailChanged = !emailNormalizado.equalsIgnoreCase(administrador.getEmail());
+        boolean passwordChanged = request.getContrasena() != null && !request.getContrasena().isBlank();
         validarEmailDisponible(emailNormalizado, id);
 
         administradorMapper.update(request, administrador);
         administrador.setEmail(emailNormalizado);
-        if (request.getContrasena() != null && !request.getContrasena().isBlank()) {
+        if (passwordChanged) {
             administrador.setContrasena(passwordEncoder.encode(request.getContrasena()));
+        }
+
+        if (emailChanged || passwordChanged) {
+            administrador.setCredentialVersion(administrador.getCredentialVersion() + 1);
+            refreshTokenService.revokeAllForUser(id);
         }
 
         administradorRepository.save(administrador);

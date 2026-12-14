@@ -29,7 +29,7 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.APIKEY)
                                 .in(SecurityScheme.In.COOKIE)
                                 .name("JSESSIONID")
-                                .description("Cookie de sesión HTTP utilizada para autenticar al usuario.")
+                                        .description("Autenticación de compatibilidad mediante sesión HTTP mientras se coordinan los clientes.")
                 )
                 .addSecuritySchemes("BearerJWT",
                         new SecurityScheme()
@@ -43,16 +43,21 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.APIKEY)
                                 .in(SecurityScheme.In.COOKIE)
                                 .name("incheky_refresh")
-                                .description("Refresh token opaco protegido por cookie HttpOnly.")
+                                .description("Refresh token opaco protegido por cookie HttpOnly; se usa junto con protección CSRF.")
+                )
+                .addSecuritySchemes("CsrfHeader",
+                        new SecurityScheme()
+                                .type(SecurityScheme.Type.APIKEY)
+                                .in(SecurityScheme.In.HEADER)
+                                .name("X-XSRF-TOKEN")
+                                .description("Valor de la cookie XSRF-TOKEN que debe enviarse en la cabecera para solicitudes con cookies.")
                 )
         );
     }
 
     /**
-     * Documenta la autenticación por sesión sin asumir que todos los endpoints
-     * requieren iniciar sesión. Los endpoints públicos se representan con una
-     * Security Requirement Object vacío; los endpoints que validan HttpSession
-     * requieren la cookie JSESSIONID.
+     * Documenta el bearer JWT y la sesión de compatibilidad sin asumir que todos
+     * los endpoints requieren iniciar sesión.
      */
     @Bean
     public OpenApiCustomizer sessionSecurityDocumentation() {
@@ -87,6 +92,10 @@ public class OpenApiConfig {
         return "/api/auth/login".equals(path)
                 || "/api/auth/login/nfc".equals(path)
                 || "/api/auth/register".equals(path)
+                || "/api/auth/verify-email".equals(path)
+                || "/api/auth/verify-email/resend".equals(path)
+                || "/api/auth/password-reset/request".equals(path)
+                || "/api/auth/password-reset/confirm".equals(path)
                 || "/api/auth/csrf".equals(path)
                 || "/api/auth/refresh".equals(path);
     }
@@ -114,7 +123,9 @@ public class OpenApiConfig {
             var operation = openApi.getPaths().get(path).readOperationsMap().get(method);
             if (operation != null) {
                 operation.setSecurity(List.of(
-                        new SecurityRequirement().addList("RefreshCookie")
+                        new SecurityRequirement()
+                                .addList("RefreshCookie")
+                                .addList("CsrfHeader")
                 ));
             }
         }

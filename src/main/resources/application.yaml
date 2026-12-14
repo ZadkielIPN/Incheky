@@ -64,6 +64,19 @@ app:
     max-file-size-bytes: ${UPLOAD_MAX_FILE_SIZE_BYTES:5242880}
 
 security:
+  account:
+    frontend-base-url: "${ACCOUNT_FRONTEND_BASE_URL:http://localhost:4200}"
+    verification-token-hours: ${ACCOUNT_VERIFICATION_TOKEN_HOURS:24}
+    password-reset-token-minutes: ${ACCOUNT_PASSWORD_RESET_TOKEN_MINUTES:30}
+    login-attempts: ${ACCOUNT_LOGIN_ATTEMPTS:5}
+    login-attempts-per-ip: ${ACCOUNT_LOGIN_ATTEMPTS_PER_IP:20}
+    registration-attempts: ${ACCOUNT_REGISTRATION_ATTEMPTS:5}
+    password-reset-requests: ${ACCOUNT_PASSWORD_RESET_REQUESTS:3}
+    password-reset-requests-per-ip: ${ACCOUNT_PASSWORD_RESET_REQUESTS_PER_IP:10}
+    verification-requests: ${ACCOUNT_VERIFICATION_REQUESTS:3}
+    verification-requests-per-ip: ${ACCOUNT_VERIFICATION_REQUESTS_PER_IP:10}
+    token-cleanup-ms: ${ACCOUNT_TOKEN_CLEANUP_MS:86400000}
+    rate-limit-cleanup-ms: ${ACCOUNT_RATE_LIMIT_CLEANUP_MS:3600000}
   jwt:
     issuer: "${JWT_ISSUER:http://localhost:8080}"
     audience: "${JWT_AUDIENCE:incheky-api}"

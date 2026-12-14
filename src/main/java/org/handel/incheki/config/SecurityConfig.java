@@ -70,6 +70,10 @@ public class SecurityConfig {
                     "/api/auth/login",
                     "/api/auth/login/nfc",
                     "/api/auth/register",
+                    "/api/auth/verify-email",
+                    "/api/auth/verify-email/resend",
+                    "/api/auth/password-reset/request",
+                    "/api/auth/password-reset/confirm",
                     "/api/auth/refresh",
                     "/api/auth/csrf",
                     "/v3/api-docs/**",
@@ -202,7 +206,13 @@ public class SecurityConfig {
                 Object value = session == null ? null : session.getAttribute("usuarioLogueado");
                 if (value instanceof UsuarioSession sessionUser) {
                     Usuario persisted = usuarioRepository.findById(sessionUser.getId()).orElse(null);
-                    if (persisted != null && persisted.isActivo()) {
+                    Object credentialVersion = session.getAttribute("credentialVersion");
+                    boolean currentCredential = credentialVersion instanceof Number version
+                            && persisted != null
+                            && version.intValue() == persisted.getCredentialVersion();
+                    boolean verifiedBuyer = !(persisted instanceof org.handel.incheki.model.Cliente cliente)
+                            || cliente.isEmailVerificado();
+                    if (persisted != null && persisted.isActivo() && currentCredential && verifiedBuyer) {
                         UsuarioSession principal = new UsuarioSession(
                             persisted.getId(),
                             persisted.getNombre(),
@@ -254,6 +264,17 @@ public class SecurityConfig {
                 Usuario persisted = usuarioRepository.findById(userId).orElse(null);
                 if (persisted == null || !persisted.isActivo()) {
                     writeError(response, HttpStatus.UNAUTHORIZED, "Usuario inactivo");
+                    return;
+                }
+                if (persisted instanceof org.handel.incheki.model.Cliente cliente
+                        && !cliente.isEmailVerificado()) {
+                    writeError(response, HttpStatus.UNAUTHORIZED, "El correo de la cuenta no está verificado");
+                    return;
+                }
+                Object credentialVersionClaim = jwt.getClaim("credentialVersion");
+                if (!(credentialVersionClaim instanceof Number credentialVersion)
+                        || credentialVersion.intValue() != persisted.getCredentialVersion()) {
+                    writeError(response, HttpStatus.UNAUTHORIZED, "Token revocado");
                     return;
                 }
                 Object sucursalClaim = jwt.getClaim("sucursalId");
