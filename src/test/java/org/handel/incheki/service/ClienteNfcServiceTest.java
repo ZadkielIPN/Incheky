@@ -31,7 +31,8 @@ class ClienteNfcServiceTest {
         clienteMapper = mock(ClienteMapper.class);
         clienteService = new ClienteServiceImpl(
                 clienteRepository, clienteMapper, mock(UsuarioRepository.class),
-                mock(UsuarioEstadoService.class), mock(org.springframework.security.crypto.password.PasswordEncoder.class));
+                mock(UsuarioEstadoService.class), mock(org.springframework.security.crypto.password.PasswordEncoder.class),
+                mock(AccountActionTokenService.class), mock(RefreshTokenService.class));
     }
 
     @Test

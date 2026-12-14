@@ -45,8 +45,9 @@ public class UsuarioEstadoService {
         }
 
         usuario.setActivo(activo);
+        usuario.setCredentialVersion(usuario.getCredentialVersion() + 1);
         Usuario saved = usuarioRepository.save(usuario);
-        if (!activo && refreshTokenRepository != null) {
+        if (refreshTokenRepository != null) {
             refreshTokenRepository.revokeAllForUser(usuario.getId(), java.time.Instant.now());
         }
         return saved;

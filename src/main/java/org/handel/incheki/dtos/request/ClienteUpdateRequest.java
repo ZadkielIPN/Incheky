@@ -26,6 +26,7 @@ public class ClienteUpdateRequest {
 
     @NotBlank
     @Email
+    @Size(max = 255)
     private String email;
 
     @Pattern(regexp = "^$|^.{8,20}$", message = "La nueva contraseña debe tener entre 8 y 20 caracteres")

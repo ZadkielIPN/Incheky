@@ -16,6 +16,8 @@ public interface AdministradorMapper {
     @Mapping(target = "activo", ignore = true)
     @Mapping(target = "uidNfc", ignore = true)
     @Mapping(target = "sucursal", ignore = true)
+    @Mapping(target = "emailVerificado", ignore = true)
+    @Mapping(target = "credentialVersion", ignore = true)
     Administrador toEntity(AdministradorCreateRequest request);
 
     AdministradorResponse toResponse(Administrador entity);
@@ -28,5 +30,7 @@ public interface AdministradorMapper {
     @Mapping(target = "activo", ignore = true)
     @Mapping(target = "uidNfc", ignore = true)
     @Mapping(target = "sucursal", ignore = true)
+    @Mapping(target = "emailVerificado", ignore = true)
+    @Mapping(target = "credentialVersion", ignore = true)
     void update(AdministradorUpdateRequest request, @MappingTarget Administrador administrador);
 }

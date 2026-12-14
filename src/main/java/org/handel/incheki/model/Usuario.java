@@ -47,6 +47,14 @@ public abstract class Usuario {
     @Column(nullable = false)
     private boolean activo = true;
 
+    @Builder.Default
+    @Column(name = "email_verificado", nullable = false)
+    private boolean emailVerificado = true;
+
+    @Builder.Default
+    @Column(name = "credential_version", nullable = false)
+    private int credentialVersion = 0;
+
     @Column(name = "uid_nfc", unique = true)
     private String uidNfc;
 

@@ -20,4 +20,5 @@ Open the successful **OpenAPI contract** workflow run in GitHub Actions and down
 - The document is generated from the exact backend revision being built, not fetched from the production deployment.
 - A successful lint confirms OpenAPI document validity; it does not by itself prove behavioral compatibility with every client.
 - Breaking-change comparison and automatic client consumption are intentionally separate follow-up steps. Do not treat this artifact as a compatibility-diff result.
-- The generated document always reflects the code revision under test. JWT bearer authentication is the approved target architecture, but until the backend migration is implemented this workflow must continue to describe the actual session-cookie contract (`JSESSIONID`). Never label a contract as JWT before the implementation and security tests enforce it.
+- The backend currently accepts both bearer JWTs and the legacy `JSESSIONID` session while client rollout is coordinated. Public buyer account endpoints include registration, email verification, and password recovery; registration no longer returns an authenticated session.
+- The generated document always reflects the code revision under test. Do not imply that the cross-client JWT rollout is complete merely because bearer authentication is documented.

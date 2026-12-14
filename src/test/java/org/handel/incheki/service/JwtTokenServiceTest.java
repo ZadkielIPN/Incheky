@@ -35,6 +35,7 @@ class JwtTokenServiceTest {
                 .email("ana@example.com")
                 .rol(Rol.ADMINISTRADOR)
                 .activo(true)
+                .credentialVersion(5)
                 .numeroAdministrador(1L)
                 .build();
 
@@ -52,6 +53,8 @@ class JwtTokenServiceTest {
         assertEquals("7", jwt.getSubject());
         assertEquals("http://localhost:8080", jwt.getIssuer().toString());
         assertEquals("ADMINISTRADOR", jwt.getClaimAsString("role"));
+        assertTrue(jwt.getClaim("credentialVersion") instanceof Number version
+                && version.intValue() == 5);
         assertTrue(jwt.getExpiresAt().isAfter(Instant.now()));
         assertNotNull(jwt.getId());
     }

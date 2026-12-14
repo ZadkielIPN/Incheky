@@ -11,6 +11,9 @@ import org.handel.incheki.mappers.UsuarioMapper;
 import org.handel.incheki.repository.UsuarioRepository;
 import org.handel.incheki.service.UsuarioEstadoService;
 import org.handel.incheki.service.UsuarioService;
+import org.handel.incheki.service.AccountActionTokenService;
+import org.handel.incheki.service.RefreshTokenService;
+import org.handel.incheki.enums.AccountActionPurpose;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,6 +29,8 @@ public class UsuarioServiceImpl implements UsuarioService {
     private final UsuarioMapper usuarioMapper;
     private final UsuarioEstadoService usuarioEstadoService;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;
+    private final AccountActionTokenService accountActionTokenService;
 
     @Override
     @Transactional(readOnly = true)
@@ -36,7 +41,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public UsuarioSession login(String email, String contrasena) {
         String emailNormalizado = normalizarEmail(email);
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailNormalizado)
@@ -47,6 +52,9 @@ public class UsuarioServiceImpl implements UsuarioService {
             throw new ResourcesNotFoundException("Email o contraseña incorrectos");
         }
         if (!usuario.isActivo()) {
+            throw new ResourcesNotFoundException("Email o contraseña incorrectos");
+        }
+        if (usuario instanceof org.handel.incheki.model.Cliente && !usuario.isEmailVerificado()) {
             throw new ResourcesNotFoundException("Email o contraseña incorrectos");
         }
         if (!usuario.getContrasena().startsWith("$2")) {
@@ -65,6 +73,9 @@ public class UsuarioServiceImpl implements UsuarioService {
                 .orElseThrow(() -> new ResourcesNotFoundException("Tarjeta NFC no registrada"));
 
         if (!usuario.isActivo()) {
+            throw new ResourcesNotFoundException("Tarjeta NFC no registrada");
+        }
+        if (usuario instanceof org.handel.incheki.model.Cliente && !usuario.isEmailVerificado()) {
             throw new ResourcesNotFoundException("Tarjeta NFC no registrada");
         }
 
@@ -98,6 +109,8 @@ public class UsuarioServiceImpl implements UsuarioService {
     public UsuarioResponse updateProfile(Long id, UsuarioProfileRequest request) {
         Usuario usuario = findUserById(id);
         String emailNormalizado = normalizarEmail(request.getEmail());
+        boolean emailChanged = !emailNormalizado.equalsIgnoreCase(usuario.getEmail());
+        boolean passwordChanged = request.getContrasena() != null && !request.getContrasena().isBlank();
 
         usuarioRepository.findByEmailIgnoreCase(emailNormalizado)
                 .filter(existing -> !existing.getId().equals(id))
@@ -110,8 +123,17 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuario.setApellido(request.getApellido());
         usuario.setEmail(emailNormalizado);
 
-        if (request.getContrasena() != null && !request.getContrasena().isBlank()) {
+        if (passwordChanged) {
             usuario.setContrasena(passwordEncoder.encode(request.getContrasena()));
+        }
+
+        if (emailChanged && usuario instanceof org.handel.incheki.model.Cliente cliente) {
+            cliente.setEmailVerificado(false);
+            accountActionTokenService.issue(cliente, AccountActionPurpose.EMAIL_VERIFICATION);
+        }
+        if (emailChanged || passwordChanged) {
+            usuario.setCredentialVersion(usuario.getCredentialVersion() + 1);
+            refreshTokenService.revokeAllForUser(id);
         }
 
         return usuarioMapper.toResponse(usuarioRepository.save(usuario));

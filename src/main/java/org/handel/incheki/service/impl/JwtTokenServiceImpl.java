@@ -43,7 +43,8 @@ public class JwtTokenServiceImpl implements JwtTokenService {
                 .notBefore(issuedAt)
                 .id(UUID.randomUUID().toString())
                 .claim("role", usuario.getRol().name())
-                .claim("active", usuario.isActivo());
+                .claim("active", usuario.isActivo())
+                .claim("credentialVersion", usuario.getCredentialVersion());
 
         if (usuario.getSucursal() != null) {
             claims.claim("sucursalId", usuario.getSucursal().getId());

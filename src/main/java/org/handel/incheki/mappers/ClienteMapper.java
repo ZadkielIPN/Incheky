@@ -20,6 +20,8 @@ public interface ClienteMapper {
     @Mapping(target = "activo", ignore = true)
     @Mapping(target = "uidNfc", ignore = true)
     @Mapping(target = "sucursal", ignore = true)
+    @Mapping(target = "emailVerificado", ignore = true)
+    @Mapping(target = "credentialVersion", ignore = true)
     Cliente toEntity(ClienteCreateRequest request);
 
     ClienteResponse toResponse(Cliente entity);
@@ -31,5 +33,7 @@ public interface ClienteMapper {
     @Mapping(target = "activo", ignore = true)
     @Mapping(target = "uidNfc", ignore = true)
     @Mapping(target = "sucursal", ignore = true)
+    @Mapping(target = "emailVerificado", ignore = true)
+    @Mapping(target = "credentialVersion", ignore = true)
     void update(ClienteUpdateRequest request, @MappingTarget Cliente cliente);
 }

@@ -27,7 +27,7 @@ Coordina los tres repositorios cuando se modifique alguno de estos elementos:
 
 ## Autenticación
 
-La arquitectura objetivo aprobada es JWT bearer access tokens validados por Spring Security. La implementación actual puede seguir usando sesión HTTP con JSESSIONID; verifica el código y el OpenAPI real antes de afirmar que JWT está activo o cambiar cualquier cliente.
+La arquitectura objetivo aprobada es JWT bearer access tokens validados por Spring Security. El backend actual acepta bearer JWT y conserva autenticación HTTP de compatibilidad mediante JSESSIONID; esto no significa que la migración coordinada de Angular y Android haya concluido.
 
 - Backend es la fuente de verdad para token issuer, claims, validación, refresh, rotación, revocación, logout, roles/permisos, ámbito de sucursal y respuestas 401/403.
 - Planifica la Fase 02 con `/planificar-fase` y revisa `docs/architecture/ADR-001-jwt-authentication.md` antes de implementar la migración.
@@ -36,6 +36,8 @@ La arquitectura objetivo aprobada es JWT bearer access tokens validados por Spri
 - Conserva login estándar y NFC, usuarios inactivos, roles/permisos y restricciones por sucursal.
 - Diseña rollout/rollback para versiones Android instaladas que todavía usen JSESSIONID. No retires compatibilidad anterior antes de criterios de adopción definidos.
 - Actualiza cada repositorio afectado en cambios separados y consume el OpenAPI generado real.
+- La Fase 04 requiere verificación de correo para cuentas de comprador nuevas, enlaces de recuperación de contraseña y respuesta genérica de registro/recuperación. Registro ya no devuelve una sesión autenticada; coordina ese cambio en ambos clientes antes de desplegar el backend.
+- Las solicitudes de verificación y recuperación conservan protección CSRF. El cliente web debe obtener el token en `/api/auth/csrf` y enviar el valor de `XSRF-TOKEN` en `X-XSRF-TOKEN`; no desactives CSRF para simplificar el flujo.
 
 ## Cambios no compatibles
 No renombrar ni eliminar campos/endpoints, cambiar status codes, permisos o comportamiento de sesión sin:

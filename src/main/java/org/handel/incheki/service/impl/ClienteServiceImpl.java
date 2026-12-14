@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.handel.incheki.dtos.request.ClienteCreateRequest;
 import org.handel.incheki.dtos.request.ClienteUpdateRequest;
 import org.handel.incheki.dtos.response.ClienteResponse;
+import org.handel.incheki.enums.AccountActionPurpose;
 import org.handel.incheki.enums.Rol;
 import org.handel.incheki.exceptions.ResourcesNotFoundException;
 import org.handel.incheki.mappers.ClienteMapper;
@@ -12,6 +13,8 @@ import org.handel.incheki.repository.ClienteRepository;
 import org.handel.incheki.repository.UsuarioRepository;
 import org.handel.incheki.exceptions.EmailDuplicadoException;
 import org.handel.incheki.service.ClienteService;
+import org.handel.incheki.service.AccountActionTokenService;
+import org.handel.incheki.service.RefreshTokenService;
 import org.handel.incheki.service.UsuarioEstadoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +33,8 @@ public class ClienteServiceImpl implements ClienteService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioEstadoService usuarioEstadoService;
     private final PasswordEncoder passwordEncoder;
+    private final AccountActionTokenService accountActionTokenService;
+    private final RefreshTokenService refreshTokenService;
 
     @Override
     @Transactional
@@ -39,12 +44,14 @@ public class ClienteServiceImpl implements ClienteService {
         Cliente cliente = clienteMapper.toEntity(request);
         cliente.setEmail(emailNormalizado);
         cliente.setContrasena(passwordEncoder.encode(request.getContrasena()));
+        cliente.setEmailVerificado(false);
 
         request.setPuntos(0);
         request.setNivelLealtad(BRONCE);
         cliente.setRol(Rol.CLIENTE);
 
         clienteRepository.save(cliente);
+        accountActionTokenService.issue(cliente, AccountActionPurpose.EMAIL_VERIFICATION);
         return clienteMapper.toResponse(cliente);
     }
 
@@ -94,12 +101,23 @@ public class ClienteServiceImpl implements ClienteService {
     public ClienteResponse update(Long id, ClienteUpdateRequest request) {
         Cliente cliente = findClienteById(id);
         String emailNormalizado = normalizarEmail(request.getEmail());
+        boolean emailChanged = !emailNormalizado.equalsIgnoreCase(cliente.getEmail());
+        boolean passwordChanged = request.getContrasena() != null && !request.getContrasena().isBlank();
         validarEmailDisponible(emailNormalizado, id);
 
         clienteMapper.update(request, cliente);
         cliente.setEmail(emailNormalizado);
-        if (request.getContrasena() != null && !request.getContrasena().isBlank()) {
+        if (passwordChanged) {
             cliente.setContrasena(passwordEncoder.encode(request.getContrasena()));
+        }
+
+        if (emailChanged) {
+            cliente.setEmailVerificado(false);
+            accountActionTokenService.issue(cliente, AccountActionPurpose.EMAIL_VERIFICATION);
+        }
+        if (emailChanged || passwordChanged) {
+            cliente.setCredentialVersion(cliente.getCredentialVersion() + 1);
+            refreshTokenService.revokeAllForUser(id);
         }
 
         clienteRepository.save(cliente);

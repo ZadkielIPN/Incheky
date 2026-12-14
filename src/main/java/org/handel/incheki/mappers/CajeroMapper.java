@@ -21,6 +21,8 @@ public interface CajeroMapper {
     @Mapping(target = "activo", ignore = true)
     @Mapping(target = "uidNfc", ignore = true)
     @Mapping(target = "sucursal", ignore = true)
+    @Mapping(target = "emailVerificado", ignore = true)
+    @Mapping(target = "credentialVersion", ignore = true)
     Cajero toEntity(CajeroCreateRequest request);
 
     CajeroResponse toResponse(Cajero entity);
@@ -33,5 +35,7 @@ public interface CajeroMapper {
     @Mapping(target = "activo", ignore = true)
     @Mapping(target = "uidNfc", ignore = true)
     @Mapping(target = "sucursal", ignore = true)
+    @Mapping(target = "emailVerificado", ignore = true)
+    @Mapping(target = "credentialVersion", ignore = true)
     void update(CajeroUpdateRequest request, @MappingTarget Cajero cajero);
 }

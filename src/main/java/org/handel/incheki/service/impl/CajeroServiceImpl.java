@@ -12,6 +12,7 @@ import org.handel.incheki.model.Cajero;
 import org.handel.incheki.repository.CajeroRepository;
 import org.handel.incheki.repository.UsuarioRepository;
 import org.handel.incheki.service.CajeroService;
+import org.handel.incheki.service.RefreshTokenService;
 import org.handel.incheki.service.UsuarioEstadoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,6 +30,7 @@ public class CajeroServiceImpl implements CajeroService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioEstadoService usuarioEstadoService;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;
 
     @Override
     @Transactional
@@ -92,12 +94,19 @@ public class CajeroServiceImpl implements CajeroService {
     public CajeroResponse update(Long id, CajeroUpdateRequest request) {
         Cajero cajero = findCajeroById(id);
         String emailNormalizado = normalizarEmail(request.getEmail());
+        boolean emailChanged = !emailNormalizado.equalsIgnoreCase(cajero.getEmail());
+        boolean passwordChanged = request.getContrasena() != null && !request.getContrasena().isBlank();
         validarEmailDisponible(emailNormalizado, id);
 
         cajeroMapper.update(request, cajero);
         cajero.setEmail(emailNormalizado);
-        if (request.getContrasena() != null && !request.getContrasena().isBlank()) {
+        if (passwordChanged) {
             cajero.setContrasena(passwordEncoder.encode(request.getContrasena()));
+        }
+
+        if (emailChanged || passwordChanged) {
+            cajero.setCredentialVersion(cajero.getCredentialVersion() + 1);
+            refreshTokenService.revokeAllForUser(id);
         }
 
         cajeroRepository.save(cajero);
