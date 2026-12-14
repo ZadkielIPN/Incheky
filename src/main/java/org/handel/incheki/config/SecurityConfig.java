@@ -96,6 +96,7 @@ public class SecurityConfig {
                     .hasAnyRole("ADMINISTRADOR", "CAJERO")
                 .requestMatchers(HttpMethod.POST, "/api/ventas").hasAnyRole("ADMINISTRADOR", "CAJERO")
                 .requestMatchers("/api/ventas/**").hasAnyRole("ADMINISTRADOR", "CAJERO")
+                .requestMatchers("/api/carrito/**", "/api/pedidos/**").hasRole("CLIENTE")
                 .requestMatchers(HttpMethod.GET, "/api/productos/catalogo")
                     .hasAnyRole("CLIENTE", "ADMINISTRADOR", "CAJERO")
                 .requestMatchers(HttpMethod.GET,
